@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3EFE6">
+<meta name="theme-color" content="#F4F0E8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>결 GYEOL — 리듬을 살피는 시간</title>
+<meta name="description" content="나의 리듬을 관찰하고 오늘을 돌보는 라이프스타일 앱, 결.">
+<title>결 GYEOL — 나의 리듬을 살피는 시간</title>
 <style>
 /* 레이아웃: 아이폰 앱과 같은 한 줄 카드 흐름. 화면 폭 440px 안에 카드가 쌓이고 아래에 탭 막대.
    색·서체는 앱의 Theme.swift와 같은 값. 시그니처는 샴페인 점 한 개, 주기 단계는 계절 색. 크림 단일 테마(브랜드 결정). */
@@ -313,6 +314,80 @@ details summary{color:var(--ink)}a{text-decoration-color:#A99B8A;text-underline-
 @media(min-width:600px){body{background:#E8E1D5}.app{background:var(--bg);min-height:100svh;box-shadow:0 0 45px rgba(48,40,32,.08);padding-inline:25px}}
 @media(max-width:360px){.app{padding-inline:16px}.cond{grid-template-columns:92px minmax(0,1fr);gap:12px}.ring{width:92px;height:92px}.ring .score{font-size:35px}.card{padding:16px 15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* ── GYEOL 2.0 · Editorial mobile redesign (2026-12-04) ── */
+:root{
+  --bg:#F4F0E8;--paper:#F8F5EF;--card:#ECE6DA;--border:#D7CEBF;--hairline:#D8D0C3;
+  --ink:#2F2923;--ink2:#74695E;--ink3:#A79A89;--track:#DCD4C7;
+  --brand:#5A4A3D;--signature:#A1845E;--ebony:#302820;
+  --on-ebony:#F4F0E8;--on-ebony2:#C9BDAE;
+  --menstrual:#89645D;--follicular:#747B65;--ovulation:#A58B64;--luteal:#A47752;
+  --radius:3px;--gap:16px;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.68;letter-spacing:0}
+.app{width:min(100%,500px);padding:max(22px,env(safe-area-inset-top)) 24px calc(116px + env(safe-area-inset-bottom));gap:19px}
+.topbar{padding:4px 0 15px;border-bottom:1px solid var(--border);min-height:48px}
+.lockup{gap:9px}.lockup svg{width:22px;height:22px}.wordmark{font-size:23px;letter-spacing:.14em;font-style:normal;font-weight:400}
+.wordmark .dot{color:var(--signature)}
+.trial-tag{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+.page-head{padding:18px 0 13px;border-bottom:1px solid var(--hairline);margin-bottom:1px}
+.page-head:before{content:"A DAILY PRACTICE";display:block;margin-bottom:9px;color:var(--signature);font-size:9px;font-weight:650;letter-spacing:.22em}
+.page-title{font-family:var(--serif-ko);font-size:34px;font-weight:400;line-height:1.2;letter-spacing:-.065em}
+.page-sub{margin-top:8px;color:var(--ink2);font-size:12px;letter-spacing:.025em}
+.card{position:relative;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:20px 19px;gap:14px;box-shadow:none}
+.card .eyebrow{font-size:9px;letter-spacing:.2em;color:var(--signature);font-weight:700}
+.caption{font-size:12px;line-height:1.65;color:var(--ink2)}
+.voice{font-family:var(--serif-ko);font-size:19px;line-height:1.8;letter-spacing:-.045em;color:var(--ink)}
+.hair{background:var(--hairline);height:1px}
+.num,.ring .score,.rhythm-ring .big{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-variant-numeric:lining-nums}
+/* Today's state is the signature editorial panel. */
+.card[aria-label="오늘의 상태"]{background:#E8E0D3;border-color:#D4C8B7;padding:23px 20px}
+.card[aria-label="오늘의 상태"] .state-word{font-size:28px;font-weight:400;letter-spacing:-.06em}
+.card[aria-label="오늘의 상태"] .ring{width:112px;height:112px}
+.card[aria-label="오늘의 상태"] .ring .score{font-size:40px}
+.card[aria-label="오늘의 상태"] .phase-line{font-size:11px;letter-spacing:.01em}
+.card[aria-label="오늘의 체크인"]{background:transparent;border-left:0;border-right:0;padding:19px 1px;border-radius:0}
+.card[aria-label="오늘의 체크인"] .check-row{grid-template-columns:44px minmax(0,1fr);gap:10px}
+.card[aria-label="오늘의 체크인"] .label{font-size:12px;color:var(--ink2)}
+.chips{gap:6px}.chip{border:1px solid #CFC4B4;border-radius:2px;background:transparent;color:var(--ink2);padding:9px 5px;font-size:11px;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--ebony);border-color:var(--ebony);color:var(--on-ebony);font-weight:600}
+.btn-ink{background:var(--ebony);border:1px solid var(--ebony);border-radius:2px;padding:11px 16px;color:var(--on-ebony);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.btn-line{border:1px solid var(--brand);border-radius:2px;padding:10px 14px;font-size:11px}
+.link{font-size:11px;letter-spacing:.02em;color:var(--brand)}
+.notice{background:#E8E0D3;border:1px solid var(--border);border-radius:2px}
+.ritual{padding:14px 2px;border-top:1px solid var(--hairline)}
+.ritual .box{width:18px;height:18px;border-radius:0;border-color:#9B8D7D}
+.ritual .title{font-family:var(--serif-ko);font-size:15px;letter-spacing:-.025em}
+.ritual .when{font-size:10px;letter-spacing:.04em}
+.week{gap:3px}.week .d{border-radius:2px;padding:8px 1px}.week .d.today{background:#DED5C7}
+.week .wd{font-size:9px;letter-spacing:.02em}.week .n{font-size:20px}.week .w{font-size:10px}
+.rhythm-ring{width:min(224px,66vw);height:min(224px,66vw)}
+.rhythm-ring .center .caption{font-size:11px;letter-spacing:.06em}
+.seg{background:#E5DED2;border-radius:2px;padding:3px}.seg button{border-radius:1px;font-size:11px;padding:9px 4px}
+.seg button[aria-pressed="true"]{background:var(--paper);box-shadow:none;color:var(--ink)}
+.list-row{padding-block:13px;border-top:1px solid var(--hairline)}.list-row .right{font-size:11px}
+.product{padding-block:17px;border-top:1px solid var(--hairline)}.product .name{font-family:var(--serif-ko);font-size:17px;font-weight:400}.product .meta{font-size:11px}
+.nutrient .nname{font-size:20px;font-weight:400}.soon{border:1px solid var(--border);border-radius:2px;font-size:9px;letter-spacing:.1em;padding:3px 7px}
+.member{background:#514438;border:1px solid #514438;border-radius:2px;padding:24px;min-height:200px}
+.member .wordmark{color:#F4F0E8}.member .no{font-family:Georgia,serif;font-weight:400;letter-spacing:.16em}
+.tier{padding-block:16px;border-top:1px solid var(--hairline)}.tier .tname{font-size:21px;font-weight:400}
+.stepper button{border-radius:2px;border-color:var(--border)}
+/* Bottom navigation: quiet, persistent, tactile. */
+.tabbar{padding:8px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(244,240,232,.99),rgba(244,240,232,.94) 72%,rgba(244,240,232,0))}
+.tabbar nav{width:min(100%,460px);background:rgba(248,245,239,.97);border:1px solid #D6CCBD;border-radius:2px;padding:5px;box-shadow:0 4px 16px rgba(48,40,32,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabbar button{position:relative;gap:4px;border-radius:1px;padding:7px 0 6px;color:#887C70;font-size:9px;letter-spacing:.03em}
+.tabbar button svg{width:19px;height:19px;stroke-width:1.45}
+.tabbar button[aria-current="page"]{background:transparent;color:var(--ink);font-weight:700}
+.tabbar button[aria-current="page"]:after{content:"";position:absolute;bottom:1px;left:calc(50% - 8px);width:16px;height:1px;background:var(--signature)}
+.sheet-back{background:rgba(39,32,26,.48)}.sheet{background:var(--paper);border:1px solid var(--border);border-bottom:0;border-radius:3px 3px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(48,40,32,.12)}
+.sheet-head h2{font-family:var(--serif-ko);font-size:23px;font-weight:400}
+input[type="date"]{font-family:Georgia,serif;border:1px solid var(--border);border-radius:2px;background:#F0EBE2;padding:12px}
+:focus-visible{outline:2px solid var(--signature);outline-offset:3px}
+@media(min-width:600px){body{background:#E8E1D5}.app{background:var(--bg);box-shadow:0 0 48px rgba(48,40,32,.07);padding-inline:28px}}
+@media(max-width:380px){.app{padding-inline:17px}.card{padding:17px 15px}.card[aria-label="오늘의 상태"]{padding:20px 15px}.page-title{font-size:31px}.cond{grid-template-columns:96px minmax(0,1fr);gap:13px}.card[aria-label="오늘의 상태"] .ring{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
 </style>
 </head>
