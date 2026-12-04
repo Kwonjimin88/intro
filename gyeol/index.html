@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EFE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>결 GYEOL — 리듬을 살피는 시간</title>
+<style>
+/* 레이아웃: 아이폰 앱과 같은 한 줄 카드 흐름. 화면 폭 440px 안에 카드가 쌓이고 아래에 탭 막대.
+   색·서체는 앱의 Theme.swift와 같은 값. 시그니처는 샴페인 점 한 개, 주기 단계는 계절 색. 크림 단일 테마(브랜드 결정). */
+:root {
+  color-scheme: light;
+  /* 흰 바탕 + 검정 글자(2026-12-03, 앱과 같음) */
+  --bg: #FFFFFF;
+  --card: #F4F4F5;
+  --border: #E6E6E8;
+  --hairline: #E6E6E8;
+  --ink: #111111;
+  --ink2: #6E6E73;
+  --ink3: #AEAEB2;
+  --track: #E9E9EB;
+  --brand: #111111;
+  --signature: #D9B07C;
+  --ebony: #111111;
+  --on-ebony: #FFFFFF;
+  --on-ebony2: #A1A1A6;
+  --menstrual: #5E2A33;
+  --follicular: #4F5A34;
+  --ovulation: #3F5E86;
+  --luteal: #94582B;
+
+  /* 글씨는 고딕 한 가지(2026-12-03 리디자인). 명조는 로고(.wordmark)에만 */
+  --serif-ko: var(--sans);
+  --serif-num: var(--sans);
+  --logo-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+
+  --radius: 20px;
+  --gap: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+.app {
+  max-width: 440px;
+  margin: 0 auto;
+  padding-inline: 16px;
+  padding-block: 12px calc(110px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 4px; }
+.lockup { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.lockup svg { width: 26px; height: 26px; }
+.wordmark { font-family: var(--logo-serif); font-style: italic; font-size: 20px; line-height: 1; }
+.wordmark .dot { color: var(--signature); }
+.trial-tag { font-size: 12px; letter-spacing: 1.2px; color: var(--ink2); }
+
+.page-head { padding: 18px 4px 4px; }
+.page-title { font-family: var(--serif-ko); font-weight: 700; font-size: 32px; line-height: 1.2; margin: 0; }
+.page-sub { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 1.2px; color: var(--ink2); }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.caption { font-size: 13px; color: var(--ink2); }
+.caption.faint { color: var(--ink3); }
+.voice { font-family: var(--serif-ko); font-weight: 500; font-size: 17px; line-height: 1.65; }
+.hair { height: 0.5px; background: var(--hairline); border: 0; margin: 0; }
+.num { font-family: var(--serif-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 예시 안내 */
+.notice { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; }
+.notice p { margin: 0; font-size: 14px; color: var(--ink2); }
+.btn-ink {
+  background: var(--ebony); color: var(--on-ebony);
+  border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.btn-line {
+  border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 14px; white-space: nowrap;
+}
+.link { font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink3); }
+.link.quiet { font-weight: 400; color: var(--ink2); }
+
+/* 컨디션 카드 */
+.cond { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; }
+.ring { position: relative; width: 120px; height: 120px; }
+.ring svg { width: 100%; height: 100%; display: block; }
+.ring .score { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; }
+.state-word { font-family: var(--serif-ko); font-weight: 700; font-size: 27px; line-height: 1.2; }
+.phase-line { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); }
+.pdot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+
+/* 선택 칩 */
+.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chip {
+  border: 1px solid var(--border); border-radius: 999px; padding: 9px 4px; font-size: 14px; text-align: center;
+}
+.chip[aria-pressed="true"] { background: var(--ebony); color: var(--on-ebony); border-color: var(--ebony); font-weight: 600; }
+.check-row { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; }
+.check-row .label { font-size: 13px; color: var(--ink2); }
+.act-chips { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+
+/* 리추얼 */
+.ritual { display: flex; align-items: center; gap: 14px; padding-block: 12px; border-top: 0.5px solid var(--hairline); text-align: left; width: 100%; }
+.ritual .box { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--ink3); flex: none; display: grid; place-items: center; }
+.ritual[aria-pressed="true"] .box { background: var(--ink); border-color: var(--ink); }
+.ritual[aria-pressed="true"] .box::after { content: ""; width: 8px; height: 4px; border-left: 1.5px solid var(--on-ebony); border-bottom: 1.5px solid var(--on-ebony); transform: rotate(-45deg) translate(1px, -1px); }
+.ritual[aria-pressed="true"] .title { color: var(--ink2); }
+.ritual .when { margin-left: auto; font-size: 13px; color: var(--ink3); }
+
+/* 이번 주 */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.week .d { display: flex; flex-direction: column; gap: 2px; align-items: center; padding-block: 6px; border-radius: 12px; }
+.week .d.today { background: var(--bg); }
+.week .wd { font-size: 11px; color: var(--ink2); }
+.week .n { font-size: 20px; }
+.week .w { font-family: var(--serif-ko); font-size: 12px; color: var(--ink2); }
+
+/* 리듬 */
+.rhythm-ring { width: 220px; height: 220px; margin: 6px auto 0; position: relative; }
+.rhythm-ring svg { width: 100%; height: 100%; display: block; }
+.rhythm-ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.rhythm-ring .big { font-size: 44px; line-height: 1; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--track); border-radius: 999px; padding: 3px; }
+.seg button { border-radius: 999px; padding: 7px 6px; font-size: 14px; color: var(--ink2); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(28,25,21,0.08); }
+.list-row { display: flex; align-items: center; gap: 10px; padding-block: 13px; border-top: 0.5px solid var(--hairline); }
+.list-row .grow { flex: 1; min-width: 0; }
+.list-row .right { font-size: 14px; color: var(--ink2); text-align: right; }
+.list-row.current .name { font-weight: 600; }
+
+/* 준비 중 표시: 조용한 테두리 라벨 */
+.soon { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--ink2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.soon.app-only { color: var(--ink); border-color: var(--ink3); }
+
+/* 셀렉트 */
+.product { display: flex; flex-direction: column; gap: 4px; padding-block: 14px; border-top: 0.5px solid var(--hairline); }
+.product .name { font-size: 16px; }
+.product .meta { font-size: 13px; color: var(--ink2); }
+.product .links { display: flex; gap: 16px; margin-top: 2px; }
+details.nutrient summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+details.nutrient summary::-webkit-details-marker { display: none; }
+.nutrient .nname { font-family: var(--serif-ko); font-weight: 600; font-size: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chev { width: 10px; height: 10px; border-right: 1.5px solid var(--ink3); border-bottom: 1.5px solid var(--ink3); transform: rotate(45deg); margin-top: 10px; transition: transform .2s; }
+details[open] .chev { transform: rotate(-135deg); margin-top: 14px; }
+.sub { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; margin-top: 12px; border-top: 0.5px solid var(--hairline); }
+.bul { display: flex; gap: 8px; align-items: baseline; }
+.bul::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); flex: none; transform: translateY(-3px); }
+details.criteria summary { list-style: none; cursor: pointer; }
+details.criteria summary::-webkit-details-marker { display: none; }
+
+/* 멤버십 카드 */
+.member {
+  background: var(--ebony); color: var(--on-ebony); border-radius: var(--radius);
+  padding: 22px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px;
+}
+.member .lockup { color: var(--on-ebony); }
+.member .no { font-size: 22px; letter-spacing: 1.5px; }
+.tier { display: flex; flex-direction: column; gap: 6px; padding-block: 14px; border-top: 0.5px solid var(--hairline); }
+.tier .tname { font-family: var(--serif-ko); font-weight: 600; font-size: 20px; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); font-size: 18px; line-height: 1; }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper .v { min-width: 44px; text-align: center; font-family: var(--serif-ko); font-size: 18px; }
+
+/* 탭 막대 */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 60%);
+  pointer-events: none;
+}
+/* 유리 탭 막대: 아이폰판(iOS 26)의 유리 막대처럼 뒤 카드가 비치게. 움직임 없음, 라이브러리 없이 CSS만 */
+.tabbar nav {
+  pointer-events: auto;
+  max-width: 408px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: rgba(255,255,255,0.58); border: 0.5px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    inset 0 -0.5px 0 rgba(43,29,22,0.06),
+    0 0 0 0.5px rgba(43,29,22,0.06),
+    0 8px 24px rgba(28,25,21,0.10);
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabbar nav { background: rgba(255,255,255,0.94); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar nav { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 999px; font-size: 11px; color: var(--ink); }
+.tabbar button svg { width: 24px; height: 24px; }
+.tabbar button[aria-current="page"] { background: rgba(43,29,22,0.07); color: var(--ink); font-weight: 600; }
+
+/* 주기 입력 시트 */
+.sheet-back { position: fixed; inset: 0; background: rgba(28,25,21,0.32); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--bg); width: 100%; max-width: 440px; max-height: 92%; overflow-y: auto;
+  border-radius: 24px 24px 0 0; padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: var(--gap);
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet-head h2 { font-family: var(--serif-ko); font-weight: 600; font-size: 22px; margin: 0; }
+input[type="date"] {
+  font: inherit; font-family: var(--serif-ko); font-size: 18px; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--card); width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 360px) {
+  .cond { grid-template-columns: 100px 1fr; gap: 14px; }
+  .ring { width: 100px; height: 100px; }
+  .ring .score { font-size: 38px; }
+}
+
+/* ── GYEOL / Aesop-inspired mobile visual refresh ── */
+:root {
+  color-scheme: light;
+  --bg:#F3EFE6; --card:#EAE4D9; --border:#D4CABB; --hairline:#D8D0C3;
+  --ink:#302820; --ink2:#75695D; --ink3:#A99B8A; --track:#DED6C9;
+  --brand:#665347; --signature:#8A765E; --ebony:#302820;
+  --on-ebony:#F3EFE6; --on-ebony2:#C8BBAA;
+  --menstrual:#76534F; --follicular:#777B65; --ovulation:#9B896C; --luteal:#A27650;
+  --serif-ko:"Noto Serif KR","AppleMyungjo","Batang","NanumMyeongjo",serif;
+  --serif-num:Georgia,"Times New Roman",serif;
+  --logo-serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --radius:14px; --gap:14px;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.62;letter-spacing:-.012em}
+button,input{-webkit-tap-highlight-color:transparent}
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+button:active{transform:scale(.985)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.app{width:min(100%,480px);min-height:100svh;padding:max(18px,env(safe-area-inset-top)) 22px calc(112px + env(safe-area-inset-bottom));gap:18px}
+.topbar{min-height:38px;padding:2px 1px 12px;border-bottom:1px solid var(--hairline)}
+.lockup{gap:10px;color:var(--ink)} .lockup svg{width:24px;height:24px}
+.wordmark{font-family:var(--logo-serif);font-style:normal;font-size:25px;letter-spacing:.11em}
+.wordmark .dot{color:var(--brand)}
+.trial-tag{font-size:10px;letter-spacing:.18em;color:var(--ink2);text-transform:uppercase}
+.page-head{padding:22px 1px 8px}
+.page-title{font-family:var(--serif-ko);font-size:clamp(29px,8vw,35px);line-height:1.28;letter-spacing:-.055em;font-weight:500;color:var(--ink)}
+.page-sub{margin-top:7px;font-size:13px;letter-spacing:.015em;color:var(--ink2)}
+.card{background:rgba(234,228,217,.62);border:1px solid rgba(212,202,187,.82);border-radius:var(--radius);padding:19px 18px;gap:12px;box-shadow:none}
+.eyebrow{color:var(--brand);font-size:10px;font-weight:650;letter-spacing:.17em;text-transform:uppercase}
+.row-between{align-items:center}
+.caption{color:var(--ink2);font-size:12px;line-height:1.65}.caption.faint{color:var(--ink3)}
+.voice{font-family:var(--serif-ko);font-size:19px;line-height:1.7;font-weight:400;letter-spacing:-.04em}
+.hair{background:var(--hairline)}
+.num,.ring .score,.rhythm-ring .big{font-family:var(--serif-num);font-weight:400;letter-spacing:-.045em}
+.notice{background:#E6DED0;border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+.notice p{color:var(--ink2);font-size:13px}
+.btn-ink{background:var(--ebony);color:var(--on-ebony);border:1px solid var(--ebony);border-radius:5px;padding:11px 17px;font-size:12px;font-weight:600;letter-spacing:.045em}
+.btn-line{border:1px solid var(--brand);border-radius:5px;padding:10px 15px;color:var(--ink);font-size:12px}
+.link{color:var(--brand);font-size:12px;font-weight:650;text-decoration-color:#A99B8A;text-underline-offset:4px}.link.quiet{color:var(--ink2);font-weight:450}
+.cond{grid-template-columns:108px minmax(0,1fr);gap:17px}.ring{width:108px;height:108px}.ring .score{font-size:40px;color:var(--ink)}
+.state-word{font-family:var(--serif-ko);font-size:25px;font-weight:500;letter-spacing:-.045em}
+.phase-line{color:var(--ink2);font-size:12px}.pdot{width:7px;height:7px}
+.chips{gap:7px}.chip{border:1px solid var(--border);border-radius:5px;padding:9px 5px;color:var(--ink2);background:rgba(243,239,230,.5);font-size:12px}
+.chip[aria-pressed="true"]{background:var(--ebony);color:var(--on-ebony);border-color:var(--ebony);font-weight:550}
+.ritual{border-top:1px solid var(--hairline);padding-block:13px;gap:12px}
+.ritual .box{border-radius:3px;width:19px;height:19px;border-color:var(--ink3)}
+.ritual[aria-pressed="true"] .box{background:var(--brand);border-color:var(--brand)}
+.ritual .when{color:var(--ink3);font-size:11px}
+.week .d{border-radius:5px;padding-block:8px}.week .d.today{background:#DCD3C5}
+.week .wd{color:var(--ink2);font-size:10px}.week .n{font-family:var(--serif-num);font-size:19px}.week .w{font-family:var(--serif-ko);color:var(--brand)}
+.rhythm-ring{width:min(220px,65vw);height:min(220px,65vw)}.rhythm-ring .big{font-size:43px}
+.seg{background:#DED6C9;border-radius:5px;padding:3px}.seg button{border-radius:3px;padding:8px 5px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(48,40,32,.10)}
+.list-row{border-top:1px solid var(--hairline);padding-block:12px}.list-row .right{color:var(--ink2);font-size:13px}
+.soon{border:1px solid var(--border);border-radius:3px;padding:3px 7px;color:var(--ink2);font-size:10px;letter-spacing:.08em}
+.product{border-top:1px solid var(--hairline);padding-block:15px;gap:5px}.product .name{font-family:var(--serif-ko);font-size:17px;letter-spacing:-.035em}.product .meta{color:var(--ink2);font-size:11px}
+.nutrient .nname{font-family:var(--serif-ko);font-size:20px;font-weight:500}.chev{border-color:var(--brand)}
+.sub{border-top:1px solid var(--hairline)}.bul::before{background:var(--brand)}
+.member{background:#665347;color:#F3EFE6;border:1px solid #665347;border-radius:9px;padding:23px;min-height:190px}
+.member .lockup{color:#F3EFE6}.member .no{font-family:var(--serif-num);font-size:24px;letter-spacing:.13em}
+.tier{border-top:1px solid var(--hairline)}.tier .tname{font-family:var(--serif-ko);font-weight:500;font-size:21px}
+.stepper button{border-radius:4px;border-color:var(--border)}.stepper .v{font-family:var(--serif-num)}
+.tabbar{padding:8px 17px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(243,239,230,.98),rgba(243,239,230,.80) 72%,rgba(243,239,230,0))}
+.tabbar nav{width:min(100%,446px);background:rgba(243,239,230,.97);border:1px solid #CFC5B6;border-radius:7px;padding:5px;box-shadow:0 5px 18px rgba(48,40,32,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tabbar button{gap:3px;border-radius:4px;padding:7px 0 6px;color:var(--ink2);font-size:10px;letter-spacing:.015em}
+.tabbar button svg{width:21px;height:21px}.tabbar button[aria-current="page"]{background:#E3DBCE;color:var(--ink);font-weight:650}
+.sheet-back{background:rgba(35,29,24,.48)}
+.sheet{background:var(--bg);border:1px solid var(--border);border-bottom:0;border-radius:16px 16px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(48,40,32,.12)}
+.sheet-head h2{font-family:var(--serif-ko);font-size:23px;font-weight:500}
+input[type="date"]{font-family:var(--serif-num);border:1px solid var(--border);border-radius:5px;background:#EAE4D9;padding:12px}
+input:not([type="date"]){color:var(--ink)}
+details summary{color:var(--ink)}a{text-decoration-color:#A99B8A;text-underline-offset:3px}
+@media(min-width:600px){body{background:#E8E1D5}.app{background:var(--bg);min-height:100svh;box-shadow:0 0 45px rgba(48,40,32,.08);padding-inline:25px}}
+@media(max-width:360px){.app{padding-inline:16px}.cond{grid-template-columns:92px minmax(0,1fr);gap:12px}.ring{width:92px;height:92px}.ring .score{font-size:35px}.card{padding:16px 15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+
+
+<main class="app" id="app" aria-live="polite"></main>
+<div class="tabbar"><nav id="tabs" aria-label="탭"></nav></div>
+<div id="sheet" hidden></div>
+
+<script>
+(function () {
+"use strict";
+
+// ───────── 데이터 (아이폰 앱의 Models와 같은 값) ─────────
+
+const PHASES = {
+  menstrual:  { name: "월경기", color: "var(--menstrual)", curve: [55, 62] },
+  follicular: { name: "여포기", color: "var(--follicular)", curve: [66, 84] },
+  ovulation:  { name: "배란기", color: "var(--ovulation)", curve: [86, 84] },
+  luteal:     { name: "황체기", color: "var(--luteal)", curve: [78, 54] },
+  // 배란을 멈추게 하는 피임 방법을 쓰는 사람의 출혈 사이(BirthControl.swift, 2026-12-02)
+  betweenBleeds: { name: "출혈 사이", color: "var(--ink3)", curve: [70, 70] },
+};
+
+const ACTIVITIES = [
+  ["pilates", "필라테스",
+    ["리커버리나 매트 필라테스처럼 천천히 움직이세요.", "평소 강도의 필라테스가 맞아요.", "리포머 인텐시브처럼 힘을 쓰는 수업도 좋아요."],
+    ["리커버리 필라테스 30분", "필라테스 50분", "리포머 필라테스 50분"]],
+  ["yoga", "요가",
+    ["리스토러티브나 인 요가로 몸을 풀어 주세요.", "빈야사처럼 흐름이 있는 요가가 맞아요.", "파워 요가로 땀을 내도 좋은 날이에요."],
+    ["리스토러티브 요가 30분", "빈야사 요가 50분", "파워 요가 50분"]],
+  ["ballet", "발레",
+    ["바 스트레칭 위주로 천천히, 점프는 쉬어 가세요.", "평소처럼 바 워크와 센터 워크까지 하셔도 좋아요.", "점프와 회전까지 힘껏 해도 좋은 날이에요."],
+    ["바 스트레칭 30분", "발레 클래스 60분", "점프까지 하는 발레 클래스"]],
+  ["running", "러닝",
+    ["대화할 수 있는 속도로 20분 조깅하거나 걸으세요.", "편한 페이스로 30~40분이 맞아요.", "인터벌이나 템포런을 넣어도 좋은 날이에요."],
+    ["가벼운 조깅 20분", "편한 페이스 러닝 30분", "인터벌 러닝 30분"]],
+  ["weights", "웨이트",
+    ["무게나 세트 수를 평소보다 줄이세요.", "평소 루틴 그대로 하셔도 좋아요.", "중량을 조금 올려 봐도 좋은 날이에요."],
+    ["가벼운 무게로 웨이트 30분", "평소 루틴 웨이트", "중량 올린 웨이트"]],
+  ["swimming", "수영",
+    ["천천히 20분, 숨이 차지 않을 만큼만 하세요.", "평소 거리만큼 편하게 하세요.", "인터벌 수영을 넣어도 좋은 날이에요."],
+    ["천천히 수영 20분", "수영 40분", "인터벌 수영 40분"]],
+  ["walking", "걷기",
+    ["20분 산책으로 충분해요.", "40분 빠르게 걸어 보세요.", "오르막을 섞어 1시간 걸어도 좋아요."],
+    ["산책 20분", "빠르게 걷기 40분", "오르막 걷기 1시간"]],
+  ["hiking", "등산",
+    ["완만한 둘레길을 천천히, 오르막은 짧게 하세요.", "평소 코스를 편한 속도로 다녀오세요.", "오르막이 긴 코스에 도전해도 좋은 날이에요."],
+    ["둘레길 걷기 40분", "평소 코스 등산", "긴 오르막 코스 등산"]],
+  ["climbing", "클라이밍",
+    ["쉬운 난이도로 짧게, 손목과 어깨를 아끼세요.", "평소 난이도로 하셔도 좋아요.", "어려운 문제에 도전해도 좋은 날이에요."],
+    ["쉬운 난이도 클라이밍", "클라이밍 1시간", "어려운 문제 도전"]],
+  ["cycling", "사이클",
+    ["가볍게 20분 페달을 밟으세요.", "30~45분 편한 속도가 맞아요.", "인터벌 라이딩을 넣어도 좋은 날이에요."],
+    ["가벼운 사이클 20분", "사이클 40분", "인터벌 라이딩 30분"]],
+].map(([id, label, guidance, ritual]) => ({ id, label, guidance, ritual }));
+
+const INTENSITY = ["회복", "보통", "활동"];
+// 내가 직접 적은 운동(아이폰판 CustomActivities와 같다). 운동별 근거가 없어 강도별 공통 문장만 쓴다
+const CUSTOM_MAX = 5, CUSTOM_LEN = 12;
+const CUSTOM_GUIDANCE = ["평소보다 가볍고 짧게 하세요.", "평소 강도 그대로 하셔도 좋아요.", "평소보다 조금 더 힘을 써도 좋은 날이에요."];
+function customActs() { return Array.isArray(state.customActs) ? state.customActs : []; }
+function actSummary() {
+  const names = ACTIVITIES.filter(a => state.acts.includes(a.id)).map(a => a.label).concat(customActs());
+  return names.length === 0 ? "고르기" : names.length <= 2 ? names.join(", ") : names.slice(0, 2).join(", ") + " 외 " + (names.length - 2);
+}
+
+const RITUAL_POOL = {
+  menstrual: { move: ["편한 속도로 걷기 30분", "몸이 괜찮으면 평소 운동 그대로", "가벼운 스트레칭 10분"],
+               nourish: ["따뜻한 생강차 한 잔", "철분이 많은 음식 한 끼", "따뜻한 국물 요리"],
+               rest: ["22시 반에 불 끄기", "배를 따뜻하게 하고 잠들기", "휴대폰 없이 잠들기"] },
+  follicular: { move: ["필라테스나 요가 50분", "빠르게 걷기 30분", "근력 운동 30분"],
+               nourish: ["단백질이 든 아침", "제철 과일 한 접시", "물 여섯 잔"],
+               rest: ["내일 할 일 세 가지 적기", "23시 전에 잠들기", "하고 싶은 일 하나 적기"] },
+  ovulation: { move: ["땀이 나는 운동 40분", "러닝 30분", "필라테스 50분"],
+               nourish: ["채소가 많은 점심", "물 여덟 잔", "가벼운 저녁"],
+               rest: ["내일 할 일 세 가지 적기", "23시 전에 잠들기", "좋았던 일 하나 적기"] },
+  luteal: { move: ["빠르게 걷기 30분", "요가 30분", "근력 운동 30분"],
+               nourish: ["따뜻한 우유 한 잔", "칼슘이 든 간식(요거트, 치즈)", "커피는 이른 오후까지만"],
+               rest: ["23시 전에 잠들기", "잠들기 1~2시간 전 따뜻한 샤워", "자기 전 가벼운 스트레칭"] },
+};
+
+const CRITERIA = {
+  mfdsApproved: ["식약처 의약외품 허가", "식품의약품안전처의 허가를 받은 제품만 다뤄요."],
+  ingredientsDisclosed: ["전성분 공개", "모든 성분과 재질을 공개한 제품만 다뤄요."],
+  fragranceFree: ["무향", "향료를 넣지 않은 제품만 다뤄요. 식약처에 등록된 원료에 향료가 없는지 확인해요."],
+  organicCotton: ["유기농 순면 인증", "피부에 닿는 면이 OCS 같은 인증을 받은 유기농 순면인지 봐요."],
+  chlorineFree: ["무염소 표백", "염소를 쓰지 않고(TCF) 표백했는지 봐요."],
+  vocReportPublic: ["VOCs 시험 결과 공개", "휘발성유기화합물 시험 결과를 공개했는지 봐요."],
+  noDyesOrBrighteners: ["형광증백제·색소 무첨가", "형광증백제와 인공 색소를 넣지 않았는지 봐요."],
+  medicalGradeSilicone: ["의료용 실리콘", "의료용 등급 실리콘으로 만들었다고 밝혔는지 봐요."],
+  colorless: ["무색소", "색소를 넣지 않은 무색 제품인지 봐요."],
+};
+const REQUIRED = ["mfdsApproved", "ingredientsDisclosed", "fragranceFree"];
+// 앱의 EvidenceStrength와 같은 값: 기준마다 근거가 얼마나 확실한지
+const STRENGTH = {
+  baseline: ["기본 요건", "국내에서 팔려면 갖춰야 하는 조건이에요.", null],
+  clear: ["근거 분명", "향료가 외음부에 접촉피부염을 일으킬 수 있다는 연구가 있어요. 그래서 하나라도 빠지면 추천하지 않아요.", "https://pubmed.ncbi.nlm.nih.gov/31951286/"],
+  partial: ["일부 근거", "유기농 면 패드가 자극 증상을 줄였다는 작은 임상 연구가 있어요. 큰 독립 연구는 아직 없어서, 피부가 예민한 분께 맞는 선택지로 봐요.", "https://pubmed.ncbi.nlm.nih.gov/30465412/"],
+  transparency: ["정보 공개", "식약처 조사(2017~2018)에서 시중 생리대의 휘발성유기화합물은 위해 우려 수준이 아니었어요. 이 기준은 해롭다는 판정이 아니라, 회사가 공정과 시험 결과를 밝혔는지를 봐요.", "https://www.dailypharm.com/user/news/91509"],
+};
+const CRITERION_STRENGTH = { mfdsApproved: "baseline", ingredientsDisclosed: "baseline", fragranceFree: "clear", organicCotton: "partial",
+  chlorineFree: "transparency", vocReportPublic: "transparency", noDyesOrBrighteners: "transparency", medicalGradeSilicone: "transparency", colorless: "transparency" };
+// 앱의 MaterialKind.classify와 같은 규칙. 순서가 중요하다
+const MATERIAL_KINDS = ["면", "펄프·흡수지(나무 셀룰로오스)", "고분자 흡수체", "부직포·필름", "접착제", "실리콘"];
+function materialKind(n) {
+  const has = (...w) => w.some(x => n.includes(x));
+  if (has("실리콘")) return 5;
+  if (has("고분자", "아쿠아키프", "흡수폴리머", "흡수성수지")) return 2;
+  if (has("펄프")) return 1;
+  if (has("순면", "면부직포", "탈지면", "면사", "면봉사", "면직물") || n.startsWith("면")) return 0;
+  if (has("흡수지", "흡수시트")) return 1;
+  if (has("접착")) return 4;
+  return 3;
+}
+const CATEGORIES = [
+  { type: "pad", title: "생리대", bonus: ["organicCotton", "chlorineFree", "vocReportPublic", "noDyesOrBrighteners"] },
+  { type: "tampon", title: "탐폰", bonus: ["organicCotton", "chlorineFree", "vocReportPublic", "noDyesOrBrighteners"] },
+  { type: "cup", title: "생리컵", bonus: ["medicalGradeSilicone", "colorless"] },
+];
+const NEDRUG = "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=";
+// 앱의 Gyeol/Resources/period_products.json과 같은 값. 기준마다 true/false를 명시하고 evidence에 기준별 출처를 둔다
+const PRODUCTS = [
+  {"brand": "라엘", "name": "유기농 순면커버 생리대", "type": "pad", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": true, "chlorineFree": true, "vocReportPublic": true, "noDyesOrBrighteners": true, "medicalGradeSilicone": false, "colorless": false, "organicCertification": "OCS", "buy": "https://getrael.co.kr/product/%EC%9C%A0%EA%B8%B0%EB%86%8D-%EC%88%9C%EB%A9%B4%EC%BB%A4%EB%B2%84-%EC%83%9D%EB%A6%AC%EB%8C%80-%EC%84%B8%ED%8A%B8-%EC%98%A4%EB%B2%84%EB%82%98%EC%9D%B4%ED%8A%B8%EC%8A%88%ED%8D%BC%EB%A1%B1-%EC%A4%91-10%ED%8C%A9-%EC%84%A0%ED%83%9D/147/", "registeredMaterials": ["열용융접착제CB", "열용융접착제PA", "흡수지", "폴리에틸렌필름A", "면상펄프", "아쿠아키프", "순면부직포", "부직포"], "cottonCover": true, "verifiedOn": "2026-10-26", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202402923", "organicCotton": "https://getrael.co.kr/article/faq/3/48222/", "vocReportPublic": "https://getrael.co.kr/article/faq/3/93/", "chlorineFree": "https://www.insight.co.kr/news/215018", "noDyesOrBrighteners": "https://www.insight.co.kr/news/215018", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202402923", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202402923", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202402923"}},
+  {"brand": "오드리선", "name": "TCF 더블코어 중형", "type": "pad", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": true, "vocReportPublic": true, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "buy": "https://audreysun.co.kr/", "registeredMaterials": ["순면흡수시트", "흡수지", "열 용융형 접착제(고정용)", "순면부직포", "열 용융형 접착제(구조용)", "통기성방수용합성수지필름"], "cottonCover": true, "verifiedOn": "2026-10-07", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201908444", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201908444", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201908444", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201908444", "chlorineFree": "https://www.k-health.com/news/articleView.html?idxno=72787", "vocReportPublic": "https://www.k-health.com/news/articleView.html?idxno=72787"}},
+  {"brand": "해피문데이", "name": "뉴 중형 생리대", "type": "pad", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": true, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "buy": "https://happymoonday.com/", "registeredMaterials": ["면부직포", "폴리에틸렌필름1", "고분자흡수시트", "열 용융형 접착제(고정용)", "열 용융형 접착제(구조용)", "부직포"], "cottonCover": false, "verifiedOn": "2026-10-07", "evidence": {"mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202500287", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202500287", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202500287", "vocReportPublic": "https://www.kyeonggi.com/article/20230913580017"}},
+  {"brand": "깨끗한나라", "name": "순수한면제로 순면 뉴 중형", "type": "pad", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": false, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "buy": "https://www.11st.co.kr/products/8297384434", "registeredMaterials": ["면부직포", "열용융형접착제C", "폴리에틸렌필름", "흡수지", "열용융형접착제P", "면상펄프", "부직포"], "cottonCover": true, "verifiedOn": "2026-10-26", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202400336", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202400336", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202400336", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202400336"}},
+  {"brand": "라엘", "name": "컴팩트 순면 탐폰", "type": "tampon", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": true, "chlorineFree": false, "vocReportPublic": true, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "organicCertification": "OCS 100", "buy": "https://getrael.co.kr/", "registeredMaterials": ["면사", "탈지면", "순면부직포", "면봉사"], "cottonCover": true, "verifiedOn": "2026-10-07", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202106644", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202106644", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202106644", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202106644", "organicCotton": "https://www.insight.co.kr/news/407739", "vocReportPublic": "https://www.insight.co.kr/news/407739"}},
+  {"brand": "라엘", "name": "순면 탐폰", "type": "tampon", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": false, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "buy": "https://getrael.co.kr/", "registeredMaterials": ["면사", "탈지면", "순면부직포", "면봉사"], "cottonCover": true, "verifiedOn": "2026-10-07", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202003612", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202003612", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202003612", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202003612"}},
+  {"brand": "해피문데이", "name": "순면 탐폰", "type": "tampon", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": true, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": false, "buy": "https://happymoonday.com/", "registeredMaterials": ["면사", "탈지면", "순면부직포", "면봉사"], "cottonCover": true, "verifiedOn": "2026-10-07", "evidence": {"cottonCover": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202201851", "mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202201851", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202201851", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202201851", "vocReportPublic": "https://www.kyeonggi.com/article/20230913580017"}},
+  {"brand": "태진실리콘", "name": "프림로즈 생리컵", "type": "cup", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": false, "noDyesOrBrighteners": false, "medicalGradeSilicone": true, "colorless": true, "buy": null, "registeredMaterials": ["실리콘탄성중합체"], "cottonCover": false, "verifiedOn": "2026-10-07", "evidence": {"mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201902111", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201902111", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201902111", "colorless": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201902111"}},
+  {"brand": "라엘", "name": "라엘컵", "type": "cup", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": false, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": true, "buy": "https://getrael.co.kr/", "registeredMaterials": ["실리콘탄성중합체"], "cottonCover": false, "verifiedOn": "2026-10-07", "evidence": {"mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202202396", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202202396", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202202396", "colorless": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202202396"}},
+  {"brand": "해피문데이", "name": "베이직컵", "type": "cup", "mfdsApproved": true, "ingredientsDisclosed": true, "fragranceFree": true, "organicCotton": false, "chlorineFree": false, "vocReportPublic": false, "noDyesOrBrighteners": false, "medicalGradeSilicone": false, "colorless": true, "buy": "https://happymoonday.com/", "registeredMaterials": ["실리콘탄성중합체"], "cottonCover": false, "verifiedOn": "2026-10-07", "evidence": {"mfdsApproved": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202203153", "ingredientsDisclosed": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202203153", "fragranceFree": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202203153", "colorless": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202203153"}}
+];
+function sourceLabel(u) { return u.includes("mfds.go.kr") ? "식약처 기록" : /getrael|happymoonday|audreysun/.test(u) ? "제조사 공개" : "보도 기사"; }
+
+const NUTRIENTS = [
+  { id: "folate", name: "엽산", level: "근거 강함",
+    why: "임신을 계획하지 않아도, 가임기라면 매일 챙기도록 권고되는 영양소예요.",
+    claims: ["세포와 혈액생성에 필요", "태아 신경관의 정상 발달에 필요", "혈액의 호모시스테인 수준을 정상으로 유지하는데 필요"],
+    finding: "임신 가능성이 있는 여성이 매일 400~800µg을 먹으면 태아 신경관 결손 위험이 줄어요. 미국 예방서비스특별위원회 최고 등급(A) 권고예요.",
+    source: ["USPSTF 엽산 권고", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/folic-acid-to-prevent-neural-tube-defects-preventive-medication-2009"],
+    goodFor: "가임기 여성, 임신 준비 중인 분", caution: "임신 준비 중이라면 시작 시기와 양을 산부인과에서 확인하세요." },
+  { id: "iron", name: "철분", level: "근거 강함",
+    why: "매달 월경으로 철이 빠져나가서, 가임기 여성은 철이 부족해지기 쉬워요. 2023년 건강검진에서 20~30대 여성 열 명 중 한 명, 40대는 여섯 명 중 한 명이 혈색소가 빈혈 기준보다 낮았어요. 혈색소는 근육에 산소를 나르기 때문에, 철이 부족하면 같은 운동도 더 힘들 수 있어요.",
+    claims: ["체내 산소운반과 혈액생성에 필요", "에너지 생성에 필요"],
+    finding: "월경하는 여성에게 철분 보충은 헤모글로빈을 높이고 빈혈 위험을 줄여요. 세계보건기구가 빈혈이 흔한 지역의 가임기 여성에게 권고해요.",
+    source: ["WHO 월경 여성 철분·엽산 보충 지침", "https://www.who.int/publications/i/item/9789241502023"],
+    goodFor: "생리량이 많은 분, 쉽게 지치거나 어지러운 분", caution: "부족하지 않은데 먹으면 몸에 쌓여 해로울 수 있어요. 혈액 검사로 부족한지 먼저 확인하세요. 건강검진 결과지의 혈색소가 12.0 g/dL보다 낮다면 상담을 받아 보세요. 변비나 속쓰림이 생길 수 있어요." },
+  { id: "vitamin-d", name: "비타민 D", level: "근거 강함",
+    why: "한국 가임기 여성 열 명 중 여덟 명이 부족한 영양소예요.",
+    claims: ["칼슘과 인이 흡수되고 이용되는데 필요", "뼈의 형성과 유지에 필요", "골다공증발생 위험 감소에 도움을 줌"],
+    finding: "국민건강영양조사 분석에서 한국 가임기 여성의 비타민 D 결핍률은 약 81%였어요. 비타민 D는 칼슘 흡수와 뼈 건강에 꼭 필요해요.",
+    source: ["한국 가임기 여성의 비타민 D 결핍 (KCI)", "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002757791"],
+    goodFor: "실내 생활이 많은 분, 자외선 차단제를 매일 쓰는 분", caution: "많이 먹는다고 좋은 게 아니에요. 고용량은 혈액 검사 후 정하세요." },
+  { id: "calcium", name: "칼슘", level: "근거 중간",
+    why: "뼈를 만드는 시기는 30세 무렵에 끝나서, 그 전에 쌓아 두는 게 중요해요.",
+    claims: ["뼈와 치아 형성에 필요", "신경과 근육 기능 유지에 필요", "정상적인 혈액응고에 필요", "골다공증발생 위험 감소에 도움을 줌"],
+    finding: "무작위 대조 연구와 체계적 문헌고찰에서 칼슘 보충이 월경 전 증후군(PMS) 증상을 줄였다는 결과가 있어요. 식약처 인정 기능성은 아니에요.",
+    source: ["칼슘과 월경 전 증후군 체계적 문헌고찰 (PMC)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7716601"],
+    goodFor: "유제품을 잘 먹지 않는 분, 월경 전 증상이 힘든 분", caution: "철분과 같이 먹으면 흡수를 방해해요. 시간을 나눠 드세요." },
+  { id: "omega-3", name: "오메가-3", level: "근거 중간",
+    why: "EPA·DHA는 몸속 염증 물질을 줄이는 지방산이라 생리통과 관련한 연구가 이어지고 있어요.",
+    claims: ["혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음", "건조한 눈을 개선하여 눈 건강에 도움을 줄 수 있음"],
+    finding: "메타분석에서 하루 300~1,800mg을 2~3개월 먹은 여성의 생리통이 줄었어요. 연구 규모가 작아 더 확인이 필요해요. 식약처 인정 기능성은 아니에요.",
+    source: ["오메가-3와 원발성 월경통 메타분석 (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/37545015/"],
+    goodFor: "생선을 자주 먹지 않는 분, 생리통이 있는 분", caution: "혈액을 묽게 하는 약을 먹고 있다면 의사와 먼저 상의하세요." },
+];
+const SUPPLEMENTS = [
+  { nutrients: ["folate"], brand: "대웅제약", name: "활성엽산400", daily: "1정, 활성형 엽산 400µg", buy: "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=600000202&recmYn=N" },
+  { nutrients: ["calcium", "vitamin-d"], brand: "센트룸", name: "칼슘+비타민D", daily: "2정, 칼슘 600mg · 비타민 D 15µg", buy: "https://www.costco.co.kr/HealthSupplement/VitaminMineral/Vitamin-D/Centrum-Calcium-Vitamin-D-180ct/p/669147" },
+  { nutrients: ["omega-3"], brand: "종근당건강", name: "프로메가 알티지 오메가3", daily: "2캡슐, EPA·DHA 600mg", buy: "https://ckdhcmall.co.kr/" },
+];
+
+const TIERS = [
+  { name: "잔결", meaning: "결을 처음 만나는 단계", join: "누구나 시작할 수 있어요",
+    benefits: ["주기 기록과 다음 주기 예측", "28일 리듬 진단 리포트", "오늘의 움직임 강도 안내"] },
+  { name: "물결", meaning: "일상에 리듬이 흐르기 시작하는 단계", join: "월 12,900원 · 연 99,000원, 연 결제가 36% 저렴 (예정 가격)",
+    benefits: ["한 단어 상태와 아침 브리핑", "챙김: 일정 조율과 집중 주간", "제휴 스튜디오 수업 예약"] },
+  { name: "숨결", meaning: "숨결이 닿을 만큼 가까이 챙기는 단계", join: "물결 멤버 중 시즌 정원제",
+    benefits: ["주기 맞춤 키트 배송", "전문가 1:1 상담 월 1회", "제휴 스튜디오·스파 우선 예약"] },
+  { name: "한결", meaning: "오래 함께한 멤버에게만 주어지는 단계", join: "결이 먼저 드리는 초대",
+    benefits: ["결 라운지 프라이빗 룸", "신제품 선공개", "시즌 멤버 모임"] },
+];
+
+// 앞으로 열릴 것. app: 아이폰 앱에는 이미 있는 것 / soon: 준비 중
+const ROADMAP = [
+  { title: "건강 앱 연결", detail: "건강 앱의 수면 시간을 잠 체크인 대신 써요. 안정 심박과 손목 체온은 보여 드리기만 해요.", status: "app" },
+  { title: "캘린더 일정 조율", detail: "월경기와 월경 전 5일의 일정 앞에 나를 챙길 시간을 제안해요.", status: "app" },
+  { title: "아침 브리핑 알림", detail: "정한 시간에 오늘의 두 문장을 보내 드려요.", status: "app" },
+  { title: "물 마시기 알림", detail: "정한 시간대에만, 소리 없이 물 한 잔을 알려 드려요.", status: "app" },
+  { title: "제휴 스튜디오 예약", detail: "오늘 강도에 맞는 수업만 골라 예약 페이지로 이어 드려요.", status: "soon" },
+  { title: "주기 맞춤 키트", detail: "셀렉트 기준을 통과한 생리용품을 다음 주기 전에 보내 드려요. 기본·운동·예민 세 가지, 뜯지 않은 완제품 그대로예요.", status: "soon" },
+  { title: "전문가 상담", detail: "영양사, 필라테스 강사와 월 1회 1:1로 이야기 나눌 수 있어요.", status: "soon" },
+  { title: "결 라운지", detail: "운동 뒤 쉬어 가고, 셀렉트 제품을 직접 보고, 상담을 받는 예약제 공간이에요.", status: "soon" },
+];
+
+// 설문 주소가 생기면 여기에 넣으면 '의견 보내기' 카드가 보인다
+const FEEDBACK_URL = "";
+
+// 피임 방법(BirthControl.swift와 같다). 근거가 확인된 두 가지만 배란기·황체기를 끈다
+const BIRTH_CONTROLS = [["unspecified", "말하지 않을래요"], ["none", "쓰지 않아요"], ["combinedPill", "먹는 복합 피임약"], ["desogestrel", "데소게스트렐 피임약"], ["other", "그 밖의 방법"]];
+function suppresses(bc) { return bc === "combinedPill" || bc === "desogestrel"; }
+// 진단받은 것(DiagnosedCondition.swift와 같다, docs/condition-care.md). 결은 진단하지 않는다. 알림에는 쓰지 않는다
+const DIAGNOSES = [["unspecified", "말하지 않을래요"], ["none", "없어요"], ["pcos", "다낭성 난소 증후군"], ["endometriosis", "자궁내막증"], ["both", "둘 다 있어요"], ["other", "그 밖의 진단"]];
+function hasPcos(dx) { return dx === "pcos" || dx === "both"; }
+function hasEndo(dx) { return dx === "endometriosis" || dx === "both"; }
+// 다낭성 난소 증후군: 피임약으로 배란이 멈춘 사람은 출혈이 규칙적이라 바꾸지 않는다
+function pcosOn(c) { return !c.suppressed && hasPcos(state.dx); }
+const PCOS_OVULATION_NOTE = { planning: "배란이 주기마다 있지 않을 수 있어요. 정확한 때는 다니는 병원과 확인해 보세요.", other: "배란이 주기마다 있지 않을 수 있어 짐작으로만 봐 주세요. 결의 예측은 피임 수단이 아니에요." };
+const PAINS = [["none", "없어요"], ["mild", "참을 만해요"], ["severe", "일상이 힘들어요"]];
+// 예정일이 지났을 때. 다낭성 난소 증후군이면 '지남' 대신 이번 주기가 며칠째인지만
+function lateText(c) { return pcosOn(c) ? `이번 주기 ${c.length}일째` : c.late === 0 ? "오늘 예정" : `예정일에서 ${c.late}일 지남`; }
+const PLANS = [["unspecified", "말하지 않을래요"], ["planning", "준비하고 있어요"], ["notPlanning", "지금은 계획이 없어요"]];
+const OVULATION_NOTE = {
+  unspecified: "배란이 예상되는 때예요. 결의 예측은 피임 수단이 아니에요.",
+  planning: "임신 가능성이 가장 높은 때로 예상돼요. 정확한 날은 배란 테스트기로 확인해 보세요.",
+  notPlanning: "임신 가능성이 높은 때예요. 배란 전 며칠도 가능성이 있어요. 결의 예측은 피임 수단이 아니에요.",
+};
+
+// ───────── 날짜 ─────────
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
+function diffDays(a, b) {
+  return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+}
+function key(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function parseKey(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function md(d) { return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
+function mdw(d) { return md(d) + " (" + WEEKDAYS[d.getDay()] + ")"; }
+
+// ───────── 주기 계산 (Cycle.swift와 같은 규칙) ─────────
+
+// 예정일이 지났는데 기록이 없으면 지금 주기가 길어진 것으로 본다(Cycle.asOf와 같다)
+function makeCycle(p, bc = state.bc) {
+  const start = parseKey(p.last), elapsed = diffDays(start, startOfDay(new Date())), suppressed = suppresses(bc);
+  return elapsed >= p.cycle ? { start, length: elapsed + 1, period: p.period, late: elapsed - p.cycle, suppressed } : { start, length: p.cycle, period: p.period, late: null, suppressed };
+}
+// 화면에 쓸 단계 이름. 배란이 멈춘 사람의 출혈은 '출혈 기간'
+function phaseName(c, ph) { return c.suppressed && ph === "menstrual" ? "출혈 기간" : PHASES[ph].name; }
+function isPremenstrual(c, date) { return !c.suppressed && phaseForDay(c, cycleDay(c, date)) !== "menstrual" && daysUntilNext(c, date) <= 5 && (c.late || 0) <= 7; }
+function cycleDay(c, date) { const e = diffDays(c.start, date); return ((e % c.length) + c.length) % c.length + 1; }
+function ovulationDays(c) {
+  const s = Math.max(c.period + 1, c.length - 15);
+  const e = Math.min(c.length - 1, s + 2);
+  return [s, Math.max(s, e)];
+}
+function phaseRanges(c) {
+  if (c.suppressed) return [["menstrual", 1, c.period], ["betweenBleeds", c.period + 1, Math.max(c.period + 1, c.length)]];
+  const [os, oe] = ovulationDays(c);
+  return [["menstrual", 1, c.period], ["follicular", c.period + 1, os - 1], ["ovulation", os, oe], ["luteal", oe + 1, c.length]]
+    .filter(([, s, e]) => s <= e);
+}
+function phaseForDay(c, day) { const r = phaseRanges(c).find(([, s, e]) => day >= s && day <= e); return r ? r[0] : "luteal"; }
+function daysUntilNext(c, date) { return c.length - cycleDay(c, date) + 1; }
+// 다음 주기는 언제나 범위로(2026-12-02, docs/cycle-engine.md A2). 체험판에는 시작일 기록이 없으므로 앱의 '기록 0~1번'과 같은 앞뒤 3일
+function nextDaysText(c) { const d = daysUntilNext(c, TODAY); return `${Math.max(1, d - 3)}~${d + 3}일`; }
+function nextDateText(c) { const n = addDays(TODAY, daysUntilNext(c, TODAY)); return `${md(addDays(n, -3))}~${addDays(n, 3).getDate()}일`; }
+
+// ───────── 오늘의 상태 (ConditionEngine.swift와 같은 규칙) ─────────
+// 결은 숫자 점수를 지어내지 않는다. 네 단계 상태를 근거가 있는 방향으로만 한 단계씩 움직인다(docs/score-evidence.md)
+
+const LEVELS = [["쉼", "회복이 오늘의 할 일인 날"], ["고요", "몸을 먼저 챙기는 날"], ["안정", "내 계획대로 가는 날"], ["맑음", "밀어붙여도 되는 날"]];
+// 주기와 상관없이 누구나 '안정'에서 시작해, 잠·몸 체크인만큼만 한 단계씩 움직인다(2026-11-25)
+function level(check) {
+  let n = 2;
+  if (check) {
+    if (check.sleep === "short") n--;
+    if (check.sleep === "rested") n++;
+    if (check.body === "heavy") n--;
+    if (check.body === "light") n++;
+  }
+  return Math.max(0, Math.min(3, n));
+}
+// 생리용품을 챙겨 둘 때. 캘린더 제안 예시에만 쓴다(상태에는 쓰지 않는다)
+function isPeriodOrPremenstrual(c, date) { return phaseForDay(c, cycleDay(c, date)) === "menstrual" || isPremenstrual(c, date); }
+function intensityOf(lv) { return lv <= 1 ? 0 : lv === 2 ? 1 : 2; }
+// 운동 강도도 상태와 같은 규칙. 주기 단계로 정하지 않고 잠·몸 체크인으로만 정한다(The BMJ 2026). 체크인이 없으면 '보통'
+function movementIntensity(check) { return intensityOf(level(check)); }
+
+// 내가 매긴 점수(1~10)를 시기별로 모은다. 체험판은 지난 날짜도 지금 주기로 계산한다(앱은 기록된 시작일 기준)
+const SEGMENTS = [["menstrual", "월경기", "는"], ["follicular", "여포기", "는"], ["ovulation", "배란기", "는"], ["luteal", "황체기", "는"], ["premenstrual", "월경 전 5일", "은"], ["betweenBleeds", "출혈 사이", "는"]];
+// 이 사람에게 보여 줄 시기들. 배란이 멈춘 사람은 출혈과 출혈 사이만
+function shownSegments(c) {
+  return c.suppressed ? [["menstrual", "출혈 기간", "은"], ["betweenBleeds", "출혈 사이", "는"]] : SEGMENTS.filter(x => x[0] !== "betweenBleeds");
+}
+function segmentOf(c, date) {
+  const ph = phaseForDay(c, cycleDay(c, date));
+  return isPremenstrual(c, date) ? "premenstrual" : ph;
+}
+function myRhythm(c) {
+  const sums = {}; let total = 0, sum = 0;
+  for (const [k, ch] of Object.entries(state.checks)) {
+    if (!ch || !ch.score) continue;
+    const seg = segmentOf(c, parseKey(k));
+    sums[seg] = sums[seg] || [0, 0]; sums[seg][0] += ch.score; sums[seg][1]++;
+    total++; sum += ch.score;
+  }
+  return {
+    total, ready: total >= 14, overall: total ? sum / total : null,
+    avg: seg => sums[seg] && sums[seg][1] >= 3 ? sums[seg][0] / sums[seg][1] : null,
+    count: seg => sums[seg] ? sums[seg][1] : 0,
+  };
+}
+
+function briefing(c, check, date, plan, dx = "unspecified") {
+  const day = cycleDay(c, date), ph = phaseForDay(c, day), left = daysUntilNext(c, date);
+  const pcos = !c.suppressed && hasPcos(dx);
+  // 배란을 멈추게 하는 피임 방법이면 '주기' 대신 '출혈'. 석 달 확인 권유는 하지 않는다
+  if (c.late !== null && c.suppressed) return (c.late === 0 ? "다음 출혈 예정일이에요." : `다음 출혈 예정일에서 ${c.late}일 지났어요.`) + " 시작했다면 리듬 탭에서 '오늘 시작했어요'를 눌러 주세요.";
+  if (c.late !== null) {
+    if (day > 90) return pcos ? "마지막 기록에서 석 달이 지났어요. 빠뜨린 기록이 있으면 리듬 탭에 넣고, 아니라면 다니는 병원에 이 기록을 알려 주세요."
+      : "마지막 기록에서 석 달이 지났어요. 빠뜨린 기록이 있으면 리듬 탭에 넣고, 아니라면 산부인과에서 한번 확인해 보세요.";
+    if (pcos) return `이번 주기가 ${day}일째예요. 시작했다면 리듬 탭에서 '오늘 시작했어요'를 눌러 주세요.`;
+    return (c.late === 0 ? "다음 주기 예정일이에요." : `다음 주기 예정일에서 ${c.late}일 지났어요.`) + " 시작했다면 리듬 탭에서 '오늘 시작했어요'를 눌러 주세요.";
+  }
+  let line;
+  if (ph === "menstrual" && c.suppressed) line = ["출혈 기간이에요.", "몸을 따뜻하게 하고, 움직이고 싶은 만큼 움직여요."];
+  else if (ph === "betweenBleeds") line = left <= 5 ? ["다음 출혈을 앞둔 때예요.", "필요한 것을 미리 챙겨 두고, 오늘도 계획대로 가요."] : ["출혈 사이 기간이에요.", "오늘 가장 하고 싶은 것부터 해 봐요."];
+  else if (ph === "menstrual" && hasEndo(dx)) line = ["월경 중인 시기예요.", "아픈 정도를 오늘 탭에 남겨 두면 진료 때 보여 줄 수 있어요."];
+  else if (ph === "menstrual") line = ["월경 중인 시기예요.", "몸을 따뜻하게 하고, 움직이고 싶은 만큼 움직여요."];
+  else if (ph === "follicular") line = ["월경이 끝나고 다음 배란을 향해 가는 시기예요.", "하고 싶던 운동 하나를 이번 주 일정에 넣어 봐요."];
+  else if (ph === "ovulation" && pcos && plan === "planning") line = ["임신 가능성이 높은 때로 짐작돼요.", "배란이 주기마다 있지 않을 수 있으니, 정확한 때는 다니는 병원과 확인해 보세요."];
+  else if (ph === "ovulation" && pcos) line = ["배란이 있다면 이맘때로 짐작되는 시기예요.", "오늘 계획한 것, 그대로 밀고 가 봐요."];
+  else if (ph === "ovulation" && plan === "planning") line = ["임신 가능성이 가장 높은 때로 예상돼요.", "정확한 날은 배란 테스트기로 확인해 보세요."];
+  else if (ph === "ovulation") line = ["배란이 예상되는 시기예요.", "오늘 계획한 것, 그대로 밀고 가 봐요."];
+  else if (left <= 5) line = ["다음 주기를 앞둔 시기예요.", "필요한 것을 미리 챙겨 두고, 오늘도 계획대로 가요."];
+  else line = ["다음 주기를 향해 가는 시기예요.", "오늘 가장 하고 싶은 것부터 해 봐요."];
+  let note = null;
+  if (check && check.sleep === "short") note = "잠이 부족했네요. 잠깐 쉬어 갈 틈을 하나 만들고, 오늘 밤은 조금 일찍 누워요.";
+  else if (check && check.body === "heavy") note = "몸이 무겁다고 하셨네요. 움직이기 전에 몸부터 가볍게 풀어요.";
+  else if (left <= 2 && ph !== "menstrual") note = (left === 1 ? "내일" : "모레") + "쯤 " + (c.suppressed ? "다음 출혈이" : "다음 주기가") + " 시작될 예정이니 오늘 가방에 생리용품을 넣어 두세요.";
+  else if (day === 1) note = "첫날이에요. 배를 따뜻하게 하고, 편한 만큼 움직여요.";
+  return line[0] + " " + (note || line[1]);
+}
+
+// 오늘의 식탁: 근거가 분명한 것만 (ConditionEngine.tableTip과 같다)
+function tableTip(c, check, date, plan) {
+  if (check && check.sleep === "short") return "늦은 오후의 카페인은 밤잠을 방해할 수 있어요. 커피는 이른 오후까지만 드세요.";
+  if (check && check.body === "heavy") return "몸이 무거운 날엔 끼니를 거르지 않는 것부터 챙겨요.";
+  const tph = phaseForDay(c, cycleDay(c, date));
+  if (plan === "planning" && (tph === "follicular" || tph === "ovulation")) return "임신을 준비하신다면 엽산을 매일 챙겨 주세요. 시작 시기와 양은 산부인과에서 확인하세요.";
+  switch (tph) {
+    case "menstrual": return "철분이 든 음식(살코기, 조개, 시금치, 콩)을 비타민 C가 많은 과일과 함께 드시면 흡수가 잘돼요.";
+    case "follicular": case "betweenBleeds": return "끼니마다 단백질(달걀, 두부, 생선)을 챙기면 운동 뒤 회복에 도움이 돼요.";
+    case "ovulation": return "채소와 통곡물로 식이섬유를 넉넉히 드세요.";
+    default: return "우유, 요거트, 두부처럼 칼슘이 든 음식을 챙겨 보세요. 월경 전 불편함을 줄였다는 연구가 있어요.";
+  }
+}
+
+function rituals(c, acts, date) {
+  const seed = cycleDay(c, date), ph = phaseForDay(c, seed), pool = RITUAL_POOL[ph === "betweenBleeds" ? "follicular" : ph];
+  const mine = ACTIVITIES.filter(a => acts.includes(a.id)).map(a => a.ritual[1]).concat(customActs().map(n => n + " 평소대로"));
+  const move = mine.length ? mine : pool.move;
+  const pick = (arr) => arr[seed % arr.length];
+  return [[pick(move), "아침"], [pick(pool.nourish), "오후"], [pick(pool.rest), "밤"]];
+}
+
+// 좋은 때: 내 점수가 14번 이상일 때만, 내 평균보다 0.5점 넘게 높았던 시기가 3일 넘게 이어지는 첫 구간
+function focusWindow(c, from) {
+  const r = myRhythm(c);
+  if (!r.ready) return null;
+  const high = seg => { const a = r.avg(seg); return a !== null && a >= r.overall + 0.5; };
+  let s = null, e = null;
+  for (let i = 0; i < 35; i++) {
+    const d = addDays(from, i);
+    if (high(segmentOf(c, d))) { if (!s) s = d; e = d; }
+    else if (s) { if (diffDays(s, e) >= 2) return [s, e]; s = e = null; }
+  }
+  return s && diffDays(s, e) >= 2 ? [s, e] : null;
+}
+
+// ───────── 상태 (이 브라우저에만 저장) ─────────
+
+const STORE = "gyeol-demo-v1";
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(STORE)); if (v && typeof v === "object") return v; } catch (e) {}
+  return {};
+}
+let state = Object.assign({ profile: null, acts: [], cycleOnly: false, checks: {}, done: {}, tab: "today", select: "products", rhythmView: "phase", plan: "unspecified" }, load());
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const TODAY = startOfDay(new Date());
+function exampleProfile() { return { last: key(addDays(TODAY, -14)), cycle: 28, period: 5 }; }
+function cycle() { return makeCycle(state.profile || exampleProfile()); }
+
+// ───────── 그리기 도구 ─────────
+
+const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const markSVG = (ring) => `<svg viewBox="0 0 136 136" aria-hidden="true"><circle cx="68" cy="68" r="58" fill="none" stroke="${ring}" stroke-width="8" stroke-linecap="round" stroke-dasharray="320 44.4" transform="rotate(-62 68 68)"/><circle cx="113" cy="30" r="11.5" fill="var(--signature)"/></svg>`;
+const lockup = (ring) => `<span class="lockup">${markSVG(ring)}<span class="wordmark">gyeol<span class="dot">.</span></span></span>`;
+const soon = (status) => status === "app" ? `<span class="soon app-only">아이폰 앱에 있어요</span>` : `<span class="soon">준비 중</span>`;
+const ext = (href, label, cls) => `<a class="${cls || "link"}" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+function head(title, sub) {
+  return `<div class="topbar">${lockup("var(--ink)")}<span class="trial-tag">체험판</span></div>
+    <header class="page-head"><h1 class="page-title">${esc(title)}</h1>${sub ? `<div class="page-sub">${esc(sub)}</div>` : ""}</header>`;
+}
+function exampleNotice() {
+  if (state.profile) return "";
+  return `<div class="card notice"><p>예시 주기로 보여드리고 있어요. 내 주기를 넣으면 바로 계산돼요.</p><button class="btn-ink" data-act="setup">내 주기 넣기</button></div>`;
+}
+
+// ───────── 탭: 오늘 ─────────
+
+function viewToday() {
+  const c = cycle(), tk = key(TODAY), yk = key(addDays(TODAY, -1));
+  const check = state.checks[tk] || {}, ycheck = state.checks[yk] || {};
+  const lv = level(check);
+  const [word, phrase] = LEVELS[lv];
+  const day = cycleDay(c, TODAY), ph = PHASES[phaseForDay(c, day)];
+  const circ = 2 * Math.PI * 54, prog = day / c.length;
+  const dotX = 60 + 54 * Math.cos(prog * 2 * Math.PI - Math.PI / 2), dotY = 60 + 54 * Math.sin(prog * 2 * Math.PI - Math.PI / 2);
+  let change = "";
+  if (check.score && ycheck.score) {
+    const d = check.score - ycheck.score;
+    change = d === 0 ? "어제와 같은 점수예요" : "어제보다 " + Math.abs(d) + (d > 0 ? "점 올랐어요" : "점 내려갔어요");
+  }
+  const chip = (field, val, label) => `<button class="chip" aria-pressed="${check[field] === val}" data-act="check" data-field="${field}" data-val="${val}">${label}</button>`;
+  const scoreChips = Array.from({ length: 10 }, (_, i) => `<button class="chip" style="padding:8px 0" aria-pressed="${check.score === i + 1}" data-act="score" data-val="${i + 1}">${i + 1}</button>`).join("");
+  const done = state.done[tk] || [];
+  const rs = rituals(c, state.acts, TODAY);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(TODAY, i), w = { menstrual: c.suppressed ? "출혈" : "월경기", follicular: "여포기", ovulation: "배란기", luteal: "황체기", premenstrual: "월경 전", betweenBleeds: "출혈 사이" }[segmentOf(c, d)];
+    return `<div class="d${i === 0 ? " today" : ""}"><span class="wd">${i === 0 ? "오늘" : WEEKDAYS[d.getDay()]}</span><span class="n num">${d.getDate()}</span><span class="w">${w}</span></div>`;
+  }).join("");
+  const rh = myRhythm(c), seg = segmentOf(c, TODAY), segInfo = shownSegments(c).find(x => x[0] === seg);
+  const rhythmBody = rh.ready
+    ? (rh.avg(seg) !== null ? `<p style="margin:0">지난 기록에서 ${segInfo[1]}${segInfo[2]} 평균 ${rh.avg(seg).toFixed(1)}점이었어요. 내 전체 평균은 ${rh.overall.toFixed(1)}점이에요.${rh.avg(seg) - rh.overall >= 0.5 ? " 내가 강한 시기예요. 이번에도 그 흐름을 타 봐요." : rh.avg(seg) - rh.overall <= -0.5 ? " 내 점수가 낮던 시기예요. 몸부터 챙기고 시작해요." : ""}</p>` : "")
+      + shownSegments(c).map(([k, t]) => `<div class="list-row"><span class="grow" style="${k === seg ? "font-weight:600" : ""}">${t}</span><span class="right">${rh.avg(k) !== null ? rh.avg(k).toFixed(1) + "점" : "기록 " + rh.count(k) + "번"}</span></div>`).join("")
+    : `<p class="caption" style="margin:0">오늘 몇 점이었는지 눌러 주세요. 14번 쌓이면 내가 언제 강한지 보여드릴게요. 지금 ${rh.total}번이에요.</p>`;
+
+  return head("오늘", mdw(TODAY)) + exampleNotice() + `
+  <section class="card" aria-label="오늘의 상태">
+    <div class="row-between"><span class="eyebrow">오늘의 상태</span><span class="caption">${change}</span></div>
+    <div class="cond">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="var(--track)" stroke-width="3.5"/>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="${ph.color}" stroke-width="3.5" stroke-linecap="round"
+            stroke-dasharray="${(circ * prog).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/>
+          <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.2" fill="var(--signature)"/>
+        </svg>
+        <span class="score num" aria-label="주기 ${c.length}일 중 ${day}일째" style="flex-direction:column;display:flex;align-items:center;justify-content:center;line-height:1">${day}<span class="caption" style="font-family:var(--sans);margin-top:4px">일째</span></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+        <span class="state-word">${word}</span>
+        <span class="caption">${phrase}</span>
+        ${check.score ? `<span class="caption faint">내가 매긴 오늘 ${check.score}점</span>` : ""}
+      </div>
+    </div>
+    <hr class="hair">
+    <div class="row-between">
+      <span class="phase-line"><span class="pdot" style="background:${ph.color}"></span>${phaseName(c, phaseForDay(c, day))} ${day}일째</span>
+      <span class="caption">${c.late === null ? (c.suppressed ? "다음 출혈까지 " : "다음 주기까지 ") + nextDaysText(c) : lateText(c)}</span>
+    </div>
+    <details><summary class="link quiet" style="cursor:pointer">상태는 어떻게 정해지나요</summary>
+      <p class="caption" style="margin:8px 0 0">결은 '잠이 부족하면 몇 점'처럼 숫자를 정하지 않아요. 그런 숫자를 정할 연구가 없어서예요. 주기와 상관없이 누구나 '안정'에서 시작해요. 월경 전후의 불편은 사람마다, 달마다 달라서 미리 짐작하지 않아요(주기에 따라 인지 능력이 달라진다는 뚜렷한 증거도 없어요, ${ext("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11913300/", "출처", "link quiet")}). 잠이 부족하거나 몸이 무거우면 한 단계 아래, 푹 잤거나 가벼우면 한 단계 위예요(잠이 부족하면 기분이 나빠진다는 메타분석, ${ext("https://pubmed.ncbi.nlm.nih.gov/33367799/", "출처", "link quiet")}). 운동 강도는 주기가 아니라 잠과 몸 체크인으로 정해요. 주기 단계가 운동 능력을 바꾼다는 근거는 부족하고, 있어도 사람마다 달라서예요(${ext("https://doi.org/10.1136/bmj-2026-100858", "출처", "link quiet")}). 숫자는 내가 매기는 점수뿐이에요. 일을 얼마나 잘할 수 있는지는 판단하지 않고, 의학적 진단이 아니에요.</p>
+    </details>
+  </section>
+
+  ${state.cycleOnly ? `<section class="card" aria-label="기록 방식"><div class="row-between" style="gap:12px"><span><span>주기만 기록하고 있어요</span><br><span class="caption">생리가 시작된 날 리듬 탭에서 한 번만 눌러 주세요. 브리핑과 예측은 그대로 보여드리고, 상태는 '안정'으로 둘게요.</span></span><button class="link" data-act="cycle-only" style="white-space:nowrap">체크인 켜기</button></div></section>` : `<section class="card" aria-label="오늘의 체크인">
+    <div class="row-between"><span class="eyebrow">오늘의 체크인</span><span class="caption faint">상태에 반영돼요</span></div>
+    <div class="check-row"><span class="label">잠은</span><div class="chips">${chip("sleep", "short", "부족했어요")}${chip("sleep", "normal", "보통이에요")}${chip("sleep", "rested", "푹 잤어요")}</div></div>
+    <div class="check-row"><span class="label">몸은</span><div class="chips">${chip("body", "heavy", "무거워요")}${chip("body", "normal", "보통이에요")}${chip("body", "light", "가벼워요")}</div></div>
+    <hr class="hair">
+    <span class="caption">오늘 컨디션, 10점 중 몇 점인가요?</span>
+    <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px">${scoreChips}</div>
+    <span class="caption faint">결이 매기는 점수가 아니라, 내가 매기는 점수예요. 쌓이면 시기별 내 컨디션을 보여드려요.</span>
+    <div><button class="link quiet" data-act="cycle-only">매일 남기기 번거로우면, 주기만 기록해도 돼요</button></div>
+  </section>`}
+
+  ${hasEndo(state.dx) ? `<section class="card" aria-label="통증">
+    <span class="eyebrow">오늘 아픈 데 있어요?</span>
+    <div class="chips">${PAINS.map(([v, l]) => `<button class="chip" aria-pressed="${check.pain === v}" data-act="check" data-field="pain" data-val="${v}">${l}</button>`).join("")}</div>
+    ${check.pain === "severe" ? `<span class="caption">진통제나 지금 받는 치료로도 일상이 힘든 날이 이어지면 다니는 병원에 알려 주세요.</span>` : ""}
+  </section>` : ""}
+
+  <section class="card" aria-label="아침 브리핑">
+    <span class="eyebrow">아침 브리핑</span>
+    <p class="voice" style="margin:0">${briefing(c, check, TODAY, state.plan, state.dx)}</p>
+    <hr class="hair">
+    <span class="eyebrow">오늘의 식탁</span>
+    <p style="margin:0">${tableTip(c, check, TODAY, state.plan)}</p>
+    <span class="caption faint">아이폰 앱에서는 정한 시간에 알림으로 받아요.</span>
+  </section>
+
+  <section class="card" aria-label="오늘의 리추얼" style="gap:2px">
+    <div class="row-between" style="padding-bottom:8px"><span class="eyebrow">오늘의 리추얼</span><span class="caption num" style="font-size:14px">${done.length} / 3</span></div>
+    ${rs.map(([t, w]) => `<button class="ritual" aria-pressed="${done.includes(t)}" data-act="ritual" data-id="${esc(t)}"><span class="box"></span><span class="title">${esc(t)}</span><span class="when">${w}</span></button>`).join("")}
+    ${done.length === 3 ? `<p style="margin:0;padding-top:12px;border-top:0.5px solid var(--hairline)">오늘 할 일 다 했어요. 잘했어요.</p>` : done.length === 2 ? `<p style="margin:0;padding-top:12px;border-top:0.5px solid var(--hairline)">하나 남았어요. 여기까지 온 김에 마저 해요.</p>` : ""}
+  </section>
+
+  ${state.cycleOnly && !rh.ready ? "" : `<section class="card" aria-label="내 기록으로 본 리듬" style="gap:0">
+    <div class="row-between" style="padding-bottom:8px"><span class="eyebrow">내 기록으로 본 리듬</span><span class="caption faint">점수 ${rh.total}번</span></div>
+    ${rhythmBody}
+  </section>`}
+
+  <section class="card" aria-label="이번 주 흐름">
+    <span class="eyebrow">앞으로 7일</span>
+    <div class="week">${week}</div>
+    <span class="caption faint">앞으로 7일의 주기예요. 상태는 그날 잠과 몸 체크인으로 정해요.</span>
+  </section>`;
+}
+
+// 자궁내막증을 고른 사람의 통증 기록(PainHistoryCard와 같다). 최근 90일 중 아팠던 날
+function painHistory() {
+  const since = addDays(TODAY, -90), start = state.profile ? parseKey(state.profile.last) : null;
+  const days = Object.entries(state.checks).filter(([k, ch]) => ch.pain && ch.pain !== "none" && parseKey(k) >= since)
+    .map(([k, ch]) => [parseKey(k), ch.pain]).sort((a, b) => b[0] - a[0]);
+  const label = v => PAINS.find(x => x[0] === v)[1];
+  return `<section class="card" aria-label="통증 기록" style="gap:0">
+    <span class="eyebrow" style="padding-bottom:8px">통증 기록</span>
+    ${days.length ? `<p style="margin:0">최근 90일 동안 아팠던 날 ${days.length}일</p>
+    <p class="caption" style="margin:2px 0 10px">그중 일상이 힘들었던 날 ${days.filter(d => d[1] === "severe").length}일</p>
+    ${days.slice(0, 10).map(([d, v]) => `<div class="list-row"><span class="grow">${md(d)}${start && d >= start ? ` <span class="caption">주기 ${diffDays(start, d) + 1}일째</span>` : ""}</span><span class="right"${v === "severe" ? ' style="font-weight:600"' : ""}>${label(v)}</span></div>`).join("")}
+`
+    : `<p class="caption" style="margin:0">오늘 탭에서 아픈 정도를 남기면 여기에 모여요.</p>`}
+  </section>`;
+}
+
+// ───────── 진료 노트 (아이폰판 DoctorNoteView와 같다, docs/condition-care.md 7장) ─────────
+// 진단을 고른 사람만. 결은 진단하거나 관리법을 권하지 않고, 내 기록을 모아 보여 주거나 보내게 한다
+function showsNote(dx) { return !!dx && dx !== "unspecified" && dx !== "none"; }
+function noteText() {
+  const c = cycle(), day = state.profile ? diffDays(parseKey(state.profile.last), TODAY) + 1 : null;
+  const lines = ["결 진료 노트 · " + TODAY.getFullYear() + "년 " + md(TODAY), "진단받은 것: " + DIAGNOSES.find(x => x[0] === state.dx)[1]];
+  if (state.profile) lines.push("마지막 생리 시작: " + md(parseKey(state.profile.last)) + " (오늘 " + day + "일째)");
+  if (hasEndo(state.dx)) {
+    const since = addDays(TODAY, -90), d = Object.entries(state.checks).filter(([k, ch]) => ch.pain && ch.pain !== "none" && parseKey(k) >= since);
+    lines.push("최근 90일 아팠던 날: " + d.length + "일 (일상이 힘들었던 날 " + d.filter(([, ch]) => ch.pain === "severe").length + "일)");
+  }
+  if ((state.memo || "").trim()) lines.push("메모: " + state.memo.trim());
+  return lines.join("\n");
+}
+function viewNote() {
+  const p = state.profile, day = p ? diffDays(parseKey(p.last), TODAY) + 1 : null;
+  return `<div class="topbar"><button class="link quiet" data-act="note-close">‹ 리듬</button><strong>진료 노트</strong><button class="link" data-act="note-share">보내기</button></div>
+  <section class="card" style="gap:0"><span class="eyebrow" style="padding-bottom:8px">한눈에</span>
+    <div class="list-row"><span class="grow">진단받은 것</span><span class="right">${DIAGNOSES.find(x => x[0] === state.dx)[1]}</span></div>
+    ${p ? `<div class="list-row"><span class="grow">마지막 생리 시작</span><span class="right">${md(parseKey(p.last))} · ${day}일째</span></div>` : `<div class="list-row"><span class="grow">마지막 생리 시작</span><span class="right">내 주기를 넣으면 보여요</span></div>`}
+  </section>
+  ${hasEndo(state.dx) ? painHistory() : ""}
+  <section class="card"><label class="eyebrow" for="doctor-memo">메모</label>
+    <textarea id="doctor-memo" rows="5" placeholder="증상, 먹는 약, 물어볼 것" style="font:inherit;border:0;background:transparent;resize:vertical;color:var(--ink)">${esc(state.memo || "")}</textarea></section>
+  <p class="caption faint" style="margin:0 4px">이 노트는 이 브라우저에만 있어요. 보내기를 누를 때만 밖으로 나가요.</p>
+  ${state.noteCopied ? `<p class="caption" style="margin:0 4px">노트를 복사했어요.</p>` : ""}`;
+}
+
+// ───────── 탭: 리듬 ─────────
+
+function viewRhythm() {
+  const c = cycle(), day = cycleDay(c, TODAY), cur = phaseForDay(c, day);
+  const r = 92, circ = 2 * Math.PI * r, gap = 3;
+  const arcs = phaseRanges(c).map(([ph, s, e]) => {
+    const start = (s - 1) / c.length * circ, len = (e - s + 1) / c.length * circ - gap;
+    return `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${PHASES[ph].color}" stroke-width="${ph === cur ? 6 : 3}"
+      stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-start).toFixed(1)}" transform="rotate(-90 110 110)" opacity="${ph === cur ? 1 : 0.55}"/>`;
+  }).join("");
+  const ang = ((day - 0.5) / c.length) * 2 * Math.PI - Math.PI / 2;
+  const mx = 110 + r * Math.cos(ang), my = 110 + r * Math.sin(ang);
+  const cycleStart = addDays(TODAY, -(day - 1));
+  const rows = phaseRanges(c).map(([ph, s, e]) => {
+    const p = PHASES[ph];
+    return `<div class="list-row${ph === cur ? " current" : ""}"><span class="pdot" style="background:${p.color}"></span>
+      <span class="grow name">${phaseName(c, ph)}${ph === cur ? " · 지금" : ""}</span>
+      <span class="right">${s}~${e}일째<br><span class="caption">${md(addDays(cycleStart, s - 1))} ~ ${md(addDays(cycleStart, e - 1))}</span></span></div>`
+      + (ph === "ovulation" ? `<p class="caption" style="margin:0 0 12px 16px">${pcosOn(c) ? PCOS_OVULATION_NOTE[state.plan === "planning" ? "planning" : "other"] : OVULATION_NOTE[state.plan]}</p>` : "");
+  }).join("");
+  const undo = state.undoLast ? `<div class="row-between"><span class="caption">오늘을 생리 시작일로 바꿨어요.</span><button class="link" data-act="undo-period">실행 취소</button></div>` : "";
+  const curP = PHASES[cur];
+
+  return head("리듬", "주기의 어디쯤인지") + exampleNotice() + `
+  <section class="card" aria-label="주기 고리">
+    <div class="rhythm-ring">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <circle cx="110" cy="110" r="${r}" fill="none" stroke="var(--track)" stroke-width="3"/>
+        ${arcs}
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="3"/>
+      </svg>
+      <div class="center"><span class="caption">${c.length}일 중</span><span class="big num">${day}</span><span class="caption">일째 · ${phaseName(c, cur)}</span></div>
+    </div>
+    <div class="row-between"><span class="caption">${pcosOn(c) && c.late !== null ? "지금 주기" : c.suppressed ? "다음 출혈 예정" : "다음 주기 예정"}</span><span>${c.late !== null ? lateText(c) : nextDateText(c)}</span></div>
+  </section>
+
+  <section class="card" aria-label="단계" style="gap:0">
+    <span class="eyebrow" style="padding-bottom:8px">${c.suppressed ? "출혈 기록" : "네 단계"}</span>
+    ${c.suppressed ? `<p class="caption" style="margin:0 0 10px">고르신 피임 방법은 배란을 멈추게 해서 배란기·황체기 대신 출혈과 다음 출혈 예정만 보여 드려요. 약을 쉬는 동안의 출혈은 생리가 아니라 호르몬이 빠져서 생기는 출혈이에요.</p>` : ""}
+    ${rows}
+  </section>
+  ${showsNote(state.dx) ? `<button class="card row-between" style="text-align:left;align-items:center" data-act="note-open"><span><strong style="font-weight:600">진료 노트</strong><br><span class="caption">진료 때 보여 줄 기록</span></span><span class="caption">›</span></button>` : ""}
+
+  ${state.profile ? `<section class="card">
+    <span class="eyebrow">${c.suppressed ? "출혈이 시작됐나요" : "생리가 시작됐나요"}</span>
+    <p class="caption" style="margin:0">오늘을 시작일로 바꾸면 이번 주기부터 다시 계산해요.</p>
+    ${undo || `<div><button class="btn-line" data-act="period-today">오늘 시작했어요</button></div>`}
+  </section>` : ""}`;
+}
+
+// ───────── 탭: 챙김 ─────────
+
+function viewCare() {
+  const c = cycle(), tk = key(TODAY);
+  const lvl = movementIntensity(state.checks[tk]), rh = myRhythm(c);
+  const win = focusWindow(c, TODAY);
+  const acts = ACTIVITIES.filter(a => state.acts.includes(a.id));
+  const moveRows = acts.map(a => [a.label, a.guidance[lvl]]).concat(customActs().map(n => [n, CUSTOM_GUIDANCE[lvl]]));
+  const moves = (moveRows.length ? moveRows : [["걷기", ACTIVITIES.find(a => a.id === "walking").guidance[lvl]]])
+    .map(([n, g]) => `<div class="list-row"><span class="grow"><span class="name">${esc(n)}</span><br><span class="caption">${g}</span></span></div>`).join("");
+
+  // 일정 준비 시간 예시: 앞으로 14일 안에서 월경기·월경 전 5일인 첫날 저녁 약속
+  let example = "";
+  for (let i = 1; i < 15; i++) {
+    const d = addDays(TODAY, i);
+    if (isPeriodOrPremenstrual(c, d)) {
+      example = `<div class="list-row" style="align-items:flex-start"><span class="grow">
+        <span class="caption">예시 · ${mdw(d)} 19:00 저녁 약속</span><br>
+        <span class="voice" style="font-size:16px">저녁 약속 전, 나를 챙길 시간을 둘까요?</span><br>
+        <span class="caption">월경기나 월경 전 5일의 일정이라 먼저 여쭤봐요. 생리용품과 물, 간식을 챙길 시간을 18시부터 한 시간 둘게요.</span>
+      </span></div>`;
+      break;
+    }
+  }
+
+  return head("챙김", "일정과 주기를 함께") + exampleNotice() + `
+  <section class="card" aria-label="좋은 때">
+    <span class="eyebrow">좋은 때</span>
+    ${win ? `<span class="state-word" style="font-size:22px">${md(win[0])} ~ ${md(win[1])}</span>
+      <p class="voice" style="margin:0">내 기록에서 컨디션이 좋았던 시기예요. 미뤄 둔 일을 둘 때 참고해 보세요.</p>`
+      : rh.ready ? `<p class="voice" style="margin:0">앞으로 5주 안에는 내 기록상 좋았던 시기가 길게 이어지지 않아요. 평소의 속도로 충분해요.</p>`
+      : `<p class="voice" style="margin:0">내 점수가 14번쯤 쌓이면, 컨디션이 좋았던 시기를 내 기록으로 찾아 드려요.</p>`}
+    <span class="caption faint">아이폰 앱에서는 이 기간을 캘린더에 '집중 주간'으로 표시해 드려요.</span>
+  </section>
+
+  <section class="card" aria-label="오늘의 움직임" style="gap:0">
+    <div class="row-between" style="padding-bottom:8px"><span class="eyebrow">오늘의 움직임</span><span class="caption">강도 · ${INTENSITY[lvl]}</span></div>
+    ${moves}
+    ${moveRows.length ? "" : `<p class="caption" style="margin:10px 0 0">나 탭에서 평소 하는 운동을 고르시면 운동마다 맞춰 알려드려요.</p>`}
+  </section>
+
+  <section class="card" aria-label="일정 준비 시간" style="gap:6px">
+    <div class="row-between"><span class="eyebrow">일정 준비 시간</span>${soon("app")}</div>
+    <p class="caption" style="margin:0">캘린더를 연결하면, 월경기와 월경 전 5일의 일정 앞에 나를 챙길 한 시간을 제안해요. 넣을지는 항상 먼저 여쭤봐요.</p>
+    ${example}
+  </section>`;
+}
+
+// ───────── 탭: 셀렉트 ─────────
+
+function viewSelect() {
+  const c = cycle(), sec = state.select;
+  const segs = [["products", "생리용품"], ["nutrition", "영양"], ["partners", "제휴와 라운지"]]
+    .map(([id, l]) => `<button aria-pressed="${sec === id}" data-act="select" data-val="${id}">${l}</button>`).join("");
+  let body = "";
+
+  if (sec === "products") {
+    const crit = (ids) => ids.map(id => `<div class="bul"><span><strong style="font-weight:600">${CRITERIA[id][0]}</strong> <span class="caption faint">${STRENGTH[CRITERION_STRENGTH[id]][0]}</span> <span class="caption">${CRITERIA[id][1]}</span></span></div>`).join("");
+    const sensitive = !!state.sensitiveSkin;
+    body = `<section class="card">
+      <div class="row-between"><span class="eyebrow">다음 주기 준비</span><span class="caption">${daysUntilNext(c, TODAY)}일 후 예정</span></div>
+      <p class="voice" style="margin:0">결의 성분 기준을 통과한 제품만, 기준을 많이 채운 순서로 보여드려요.</p>
+      <div class="row-between"><span>생리대에 피부가 예민한 편이에요<br><span class="caption">${sensitive ? "피부에 닿는 겉면이 면인 제품을 먼저 보여드려요." : "켜면 겉면이 면인 제품을 먼저 보여드려요."}</span></span><button class="btn-line" aria-pressed="${sensitive}" data-act="sensitive">${sensitive ? "켜짐" : "꺼짐"}</button></div>
+      <details class="criteria"><summary class="link">결이 고르는 기준 보기</summary>
+        <div class="sub"><span class="eyebrow">생리대 소재 읽는 법</span><span>일회용 생리대는 세 겹이에요. 피부에 닿는 겉면은 면이나 부직포, 가운데 흡수층은 나무에서 얻은 펄프와 고분자 흡수체, 바닥은 새지 않게 막는 필름이에요. '순면 생리대'도 대개 겉면이 면이고 속은 펄프예요.</span><span class="caption">제품마다 식약처에 등록된 원료를 그대로 보여드려요. 등록 정보에는 원료가 어느 층에 쓰였는지와 표백 방식이 없어서, 겉면은 제품명·원료 구성·제조사 자료로 확인한 것만 '면'으로 표시해요.</span>
+        <span class="eyebrow" style="margin-top:8px">시중 생리대 3,399개를 살펴보니</span><span>이름에 '순면'이나 '코튼'이 있어도 열에 하나는 등록 원료에서 면을 확인할 수 없었어요. 그래서 이름이 아니라 등록 원료를 봐요.</span><span>향료는 면과 상관없이 쓰여요. 향료가 등록된 생리대 111개 중 67개가 면 제품이었어요. 그래서 면인지와 따로 무향을 확인해요.</span><span class="caption">식약처 의약품안전나라에 등록된, 지금 팔 수 있는 국내 생리대 전체(2026년 11월 확인)</span>
+        <span class="eyebrow" style="margin-top:8px">근거의 세기</span>${Object.values(STRENGTH).map(([l, t, u]) => `<div class="bul"><span><strong style="font-weight:600">${l}</strong> <span class="caption">${t}</span> ${u ? ext(u, "연구 보기", "link quiet") : ""}</span></div>`).join("")}
+        <span class="eyebrow" style="margin-top:8px">꼭 지켜야 하는 기준</span>${crit(REQUIRED)}
+        <span class="eyebrow" style="margin-top:8px">생리대 · 탐폰 가점</span>${crit(CATEGORIES[0].bonus)}
+        <span class="eyebrow" style="margin-top:8px">생리컵 가점</span>${crit(CATEGORIES[2].bonus)}
+        <p class="caption" style="margin:6px 0 0">광고비로 순서를 바꾸지 않아요. 필수 기준은 식약처 등록 정보로, 가점은 제조사 공개 자료와 보도 기사로 확인하고 제품마다 기준별 출처를 밝혀요.</p></div>
+      </details>
+    </section>` + CATEGORIES.map(cat => {
+      const items = PRODUCTS.filter(p => p.type === cat.type && REQUIRED.every(r => p[r]))
+        .map(p => ({ p, met: cat.bonus.filter(b => p[b]) }))
+        .sort((a, b) => (sensitive && a.p.cottonCover !== b.p.cottonCover) ? (a.p.cottonCover ? -1 : 1) : b.met.length - a.met.length);
+      return `<section class="card" style="gap:0">
+        <div class="row-between" style="padding-bottom:8px"><span class="eyebrow">${cat.title}</span><span class="caption">${items.length}개</span></div>
+        ${items.map(({ p, met }) => `<div class="product">
+          <span class="name">${esc(p.name)}</span>
+          <span class="meta">${esc(p.brand)} · ${cat.title}</span>
+          <span class="meta">${(cat.type === "pad" && p.cottonCover && !p.organicCotton ? ["순면 겉면"] : []).concat(met.map(m => m === "organicCotton" && p.organicCertification ? "유기농 순면 인증(" + p.organicCertification + ")" : CRITERIA[m][0])).concat("확인 " + p.verifiedOn).join(" · ")}</span>
+          <details><summary class="link quiet" style="cursor:pointer">소재와 기준별 확인 근거 보기</summary>
+            <span class="caption" style="font-weight:600">소재 (식약처 등록 원료)</span>
+            ${cat.type === "pad" ? `<div class="row-between" style="font-size:13px"><span>피부에 닿는 겉면</span><span class="${p.cottonCover ? "" : "caption faint"}">${p.cottonCover ? "면" : "확인하지 못했어요"}</span></div>` : ""}
+            ${MATERIAL_KINDS.map((label, i) => { const names = p.registeredMaterials.filter(n => materialKind(n) === i); return names.length ? `<div class="row-between" style="font-size:13px;gap:12px"><span>${label}</span><span class="caption faint" style="text-align:right">${esc(names.join(", "))}</span></div>` : ""; }).join("")}
+            <span class="caption" style="font-weight:600;margin-top:6px">기준</span>
+            ${REQUIRED.concat(met).map(k => `<div class="row-between" style="font-size:13px"><span>${CRITERIA[k][0]} <span class="caption faint">${STRENGTH[CRITERION_STRENGTH[k]][0]}</span></span>${p.evidence[k] ? ext(p.evidence[k], sourceLabel(p.evidence[k]), "link quiet") : `<span class="caption faint">출처 링크 없음</span>`}</div>`).join("")}
+          </details>
+          <span class="links">${p.buy ? ext(p.buy, "구매하기") : `<span class="caption faint">공식 판매처 확인 중</span>`}</span>
+        </div>`).join("")}
+      </section>`;
+    }).join("");
+  }
+
+  if (sec === "nutrition") {
+    body = `<section class="card">
+      <span class="eyebrow">꾸준히 챙기면 좋은 영양</span>
+      <p class="voice" style="margin:0">연구로 근거가 확인된 영양소만 골랐어요.</p>
+      <p class="caption" style="margin:0">식약처가 인정한 기능성과 연구에서 확인된 내용을 나눠서 보여드려요. 약을 먹고 있거나 임신 중이라면 먼저 전문가와 상의하세요.</p>
+    </section>` + NUTRIENTS.map(n => {
+      return `<details class="card nutrient"><summary>
+        <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="nname">${n.name}<span class="soon" style="font-family:var(--sans)">${n.level}</span></span><span class="caption" style="font-size:15px">${n.why}</span></span>
+        <span class="chev" aria-hidden="true"></span></summary>
+        <div class="sub"><span class="eyebrow">식약처 인정 기능성</span>${n.claims.map(t => `<div class="bul">${t}</div>`).join("")}</div>
+        <div class="sub"><span class="eyebrow">연구에서 확인된 것 · ${n.level}</span><span>${n.finding}</span>${ext(n.source[1], n.source[0], "link quiet")}</div>
+        <div class="sub"><span class="eyebrow">이런 분께</span><span>${n.goodFor}</span></div>
+        <div class="sub"><span class="eyebrow">먹기 전에</span><span>${n.caution}</span></div>
+        <div class="sub"><span class="eyebrow">고를 때 보는 것</span>
+          <span class="caption">${n.id === "iron" ? "철분은 혈액 검사 결과에 따라 필요한 양이 달라요. 검사 후 의사·약사와 정해 주세요." : "제품 포장에 '건강기능식품' 표시가 있는지, 하루 섭취량에 이 영양소가 얼마나 들었는지 확인해 보세요."}</span>
+        </div>
+      </details>`;
+    }).join("");
+  }
+
+  if (sec === "partners") {
+    const part = (title, tier, text) => `<div class="list-row" style="align-items:flex-start"><span class="grow">
+      <span class="row-between"><span class="name">${title}</span><span class="soon">${tier}부터 · 준비 중</span></span>
+      <span class="caption">${text}</span></span></div>`;
+    body = `<section class="card">
+      <span class="eyebrow">제휴와 라운지</span>
+      <p class="voice" style="margin:0">결이 직접 고른 곳만 소개할 예정이에요.</p>
+      <p class="caption" style="margin:0">제휴처에는 오늘의 운동 강도와 멤버 등급만 전해요. 주기나 건강 정보는 전달하지 않아요.</p>
+    </section>
+    <section class="card" style="gap:0">
+      <span class="eyebrow" style="padding-bottom:8px">앞으로 열릴 곳</span>
+      ${part("운동 스튜디오", "물결", "필라테스, 요가, 러닝 크루, PT, 수영. 오늘 강도에 맞는 수업만 골라 스튜디오의 예약 페이지로 이어 드려요.")}
+      ${part("전문가 상담 · 스파", "숨결", "산부인과 전문의, 영양사와의 1:1 상담과 회복을 위한 스파를 우선 예약할 수 있어요.")}
+      ${part("결 라운지", "한결", "오래 함께한 멤버를 위한 오프라인 공간이에요. 프라이빗 룸과 시즌 멤버 모임이 열려요.")}
+    </section>
+    <section class="card">
+      <div class="row-between"><span class="eyebrow">기업 복지</span>${soon("soon")}</div>
+      <p class="caption" style="margin:0">회사에서 결 멤버십을 복지로 드릴 수 있도록 준비하고 있어요. 회사는 사용 내역을 볼 수 없어요.</p>
+    </section>`;
+  }
+
+  return head("셀렉트", "결이 기준을 세워 고른 것") + `<div class="seg" role="group" aria-label="구분">${segs}</div>` + body;
+}
+
+// ───────── 탭: 나 ─────────
+
+function viewMe() {
+  const c = cycle(), p = state.profile;
+  const actChips = ACTIVITIES.map(a => `<button class="chip" aria-pressed="${state.acts.includes(a.id)}" data-act="activity" data-val="${a.id}">${a.label}</button>`).join("");
+
+  return head("나", "") + `
+  <section class="member" aria-label="멤버십 카드">
+    <div class="row-between">${lockup("var(--on-ebony)")}<span class="eyebrow" style="color:var(--on-ebony2)">MEMBER</span></div>
+    <div>
+      <div class="row-between"><span class="caption" style="color:var(--on-ebony)">체험 멤버 · 잔결</span><span class="caption" style="color:var(--on-ebony2)">2026년 가을부터</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="gap:0">
+    <div class="row-between" style="padding-bottom:8px"><span class="eyebrow">내 주기</span><button class="link" data-act="setup">${p ? "수정" : "내 주기 넣기"}</button></div>
+    ${[["주기 · 기간", c.length + "일 · " + c.period + "일"], [c.suppressed ? "다음 출혈" : "다음 주기", nextDateText(c)]]
+      .concat([])
+      .map(([l, v]) => `<div class="list-row"><span class="grow">${l}</span><span class="right">${v}</span></div>`).join("")}
+  </section>
+
+  <details class="card" ${state.actsOpen ? "open" : ""}>
+    <summary class="row-between" style="list-style:none;cursor:pointer" data-act="acts-toggle"><span>평소 하는 운동</span><span class="right caption">${esc(actSummary())} ›</span></summary>
+    <div class="chips act-chips" style="margin-top:12px">${actChips}${customActs().map(n => `<button class="chip" aria-pressed="true" data-act="custom-remove" data-val="${esc(n)}">${esc(n)} ×</button>`).join("")}</div>
+    ${customActs().length < CUSTOM_MAX ? `<div class="row-between" style="margin-top:10px;align-items:center"><input id="custom-act" maxlength="${CUSTOM_LEN}" placeholder="직접 추가 (예: 테니스)" style="flex:1;font:inherit;border:0;border-radius:999px;padding:10px 14px;background:var(--bg)"><button class="link" data-act="custom-add">추가</button></div>` : ""}
+  </details>
+
+  ${FEEDBACK_URL ? `<section class="card"><span class="eyebrow">의견 보내기</span><p class="caption" style="margin:0">써 보신 느낌을 알려 주시면 다음 버전에 반영할게요. 5분이면 충분해요.</p><div>${ext(FEEDBACK_URL, "설문 열기")}</div></section>` : ""}
+
+  <section class="card">
+    <span class="eyebrow">기록</span>
+    <p class="caption" style="margin:0">기록은 이 브라우저에만 있어요.</p>
+    ${state.confirmReset
+      ? `<div class="row-between"><span class="caption">모든 기록을 지울까요?</span><span style="display:flex;gap:14px"><button class="link quiet" data-act="reset-cancel">괜찮아요</button><button class="link" data-act="reset-do">지우기</button></span></div>`
+      : `<div><button class="link quiet" data-act="reset">기록 지우기</button></div>`}
+  </section>`;
+}
+
+// ───────── 주기 입력 시트 ─────────
+
+let draft = null;
+function openSheet() {
+  const base = state.profile || exampleProfile();
+  draft = { last: base.last, cycle: base.cycle, period: base.period, acts: state.acts.slice(), plan: state.plan, irregular: !!state.irregular, bc: state.bc || "unspecified", dx: state.dx || "unspecified" };
+  renderSheet();
+}
+function renderSheet() {
+  const el = document.getElementById("sheet");
+  if (!draft) { el.hidden = true; el.innerHTML = ""; return; }
+  const c = makeCycle(draft, draft.bc), day = cycleDay(c, TODAY), ph = PHASES[phaseForDay(c, day)];
+  const stepper = (field, min, max) => `<div class="stepper">
+    <button data-act="step" data-field="${field}" data-d="-1" ${draft[field] <= min ? "disabled" : ""} aria-label="줄이기">−</button>
+    <span class="v">${draft[field]}일</span>
+    <button data-act="step" data-field="${field}" data-d="1" ${draft[field] >= max ? "disabled" : ""} aria-label="늘리기">+</button></div>`;
+  el.hidden = false;
+  el.innerHTML = `<div class="sheet-back" data-act="sheet-close-back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><button class="link quiet" data-act="sheet-close">취소</button><h2 id="sheet-title">주기를 알려주세요</h2><button class="btn-ink" data-act="sheet-save">저장</button></div>
+    <p class="caption" style="margin:0 4px">정확한 날짜가 아니어도 괜찮아요. 언제든 고칠 수 있어요.</p>
+    <section class="card"><label class="eyebrow" for="last-date">마지막 생리 시작일</label>
+      <input id="last-date" type="date" value="${draft.last}" max="${key(TODAY)}"></section>
+    <section class="card" style="gap:0"><span class="eyebrow" style="padding-bottom:8px">평소 리듬</span>
+      <div class="list-row"><span class="grow">평균 주기</span>${stepper("cycle", 21, 60)}</div>
+      <div class="list-row"><span class="grow">평균 생리 기간</span>${stepper("period", 2, 8)}</div>
+      <div class="list-row"><span class="grow">주기가 들쭉날쭉한 편이에요<br><span class="caption">다음 주기 범위를 더 넓게 보여드려요.</span></span><button class="chip" style="padding:8px 14px" aria-pressed="${draft.irregular}" data-act="draft-irregular">${draft.irregular ? "네" : "아니요"}</button></div></section>
+    <section class="card"><span class="eyebrow">예측이 맞지 않을 수 있어요</span>
+      <p class="caption" style="margin:0">호르몬 피임약이나 호르몬 자궁 내 장치를 쓰는 중, 임신·수유 중, 출산 후 몇 달, 폐경 전후에는 주기 예측이 맞지 않을 수 있어요. 이럴 땐 체크인 위주로 참고해 주세요.</p></section>
+    <section class="card"><span class="eyebrow">시작하기 전에</span>
+      <p style="margin:0">결의 상태는 의학적 진단이 아니라 하루의 속도에 대한 제안이에요.</p>
+      <p class="caption" style="margin:0">주기 예측은 평균으로 계산한 것이라 피임 수단으로 쓸 수 없어요. 통증이 심하거나 주기가 크게 바뀌면 전문가와 상의해 주세요.</p></section>
+    <section class="card"><span class="eyebrow">피임 방법</span>
+      <p class="caption" style="margin:0">먹는 복합 피임약과 데소게스트렐 피임약은 배란을 멈추게 해서, 배란기 대신 출혈 기록과 다음 출혈 예정만 보여 드려요. 그 밖의 방법은 근거를 확인하는 중이라 지금처럼 보여 드려요. 이 브라우저에만 저장해요.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${BIRTH_CONTROLS.map(([id, l]) => `<button class="chip" style="text-align:left;padding:11px 16px" aria-pressed="${draft.bc === id}" data-act="draft-bc" data-val="${id}">${l}</button>`).join("")}</div></section>
+    <section class="card"><span class="eyebrow">진단받은 것</span>
+      <p class="caption" style="margin:0">의사에게 진단받은 것만 골라 주세요. 다낭성 난소 증후군은 다음 주기를 넓게 잡고, 자궁내막증은 오늘 탭에 통증 기록이 생겨요. 이 브라우저에만 저장해요.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${DIAGNOSES.map(([id, l]) => `<button class="chip" style="text-align:left;padding:11px 16px" aria-pressed="${draft.dx === id}" data-act="draft-dx" data-val="${id}">${l}</button>`).join("")}</div></section>
+    <section class="card" style="gap:0"><span class="eyebrow" style="padding-bottom:8px">이렇게 계산돼요</span>
+      <div class="list-row"><span class="grow">오늘</span><span class="phase-line"><span class="pdot" style="background:${ph.color}"></span>${phaseName(c, phaseForDay(c, day))} ${day}일째</span></div>
+      <div class="list-row"><span class="grow">${c.suppressed ? "다음 출혈 예정" : "다음 주기 예정"}</span><span class="right">${mdw(addDays(TODAY, daysUntilNext(c, TODAY)))}</span></div></section>
+    <section class="card"><span class="eyebrow">임신 계획</span>
+      <p class="caption" style="margin:0">배란기에 드리는 말이 달라져요. 이 브라우저에만 저장하고, 언제든 바꿀 수 있어요.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${PLANS.map(([id, l]) => `<button class="chip" style="text-align:left;padding:11px 16px" aria-pressed="${draft.plan === id}" data-act="draft-plan" data-val="${id}">${l}</button>`).join("")}</div></section>
+    <section class="card"><span class="eyebrow">평소 하는 운동</span>
+      <p class="caption" style="margin:0">고르시면 운동마다 오늘에 맞는 강도로 알려드려요.</p>
+      <div class="chips act-chips">${ACTIVITIES.map(a => `<button class="chip" aria-pressed="${draft.acts.includes(a.id)}" data-act="draft-activity" data-val="${a.id}">${a.label}</button>`).join("")}</div></section>
+  </div></div>`;
+}
+
+// ───────── 탭 막대 ─────────
+
+const ICONS = {
+  today: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>`,
+  rhythm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3.4 2.6"><circle cx="12" cy="12" r="8.5"/></svg>`,
+  care: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4c.6 4.2 1.8 5.4 6 6-4.2.6-5.4 1.8-6 6-.6-4.2-1.8-5.4-6-6 4.2-.6 5.4-1.8 6-6z"/><path d="M18 2.5c.3 1.8.7 2.2 2.5 2.5-1.8.3-2.2.7-2.5 2.5-.3-1.8-.7-2.2-2.5-2.5 1.8-.3 2.2-.7 2.5-2.5zM17.5 15.5c.25 1.4.6 1.75 2 2-1.4.25-1.75.6-2 2-.25-1.4-.6-1.75-2-2 1.4-.25 1.75-.6 2-2z"/></svg>`,
+  select: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.3 1.7 2.9-.1.9 2.7 2.3 1.8-.9 2.7.9 2.7-2.3 1.8-.9 2.7-2.9-.1L12 21.2l-2.3-1.7-2.9.1-.9-2.7-2.3-1.8.9-2.7-.9-2.7 2.3-1.8.9-2.7 2.9.1z"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" stroke-linecap="round"/></svg>`,
+  me: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>`,
+};
+const TABS = [["today", "오늘"], ["rhythm", "리듬"], ["care", "챙김"], ["select", "셀렉트"], ["me", "나"]];
+const VIEWS = { today: viewToday, rhythm: viewRhythm, care: viewCare, select: viewSelect, me: viewMe };
+
+function render() {
+  if (!VIEWS[state.tab]) state.tab = "today";
+  document.getElementById("app").innerHTML = state.tab === "rhythm" && state.note && showsNote(state.dx) ? viewNote() : VIEWS[state.tab]();
+  document.getElementById("tabs").innerHTML = TABS.map(([id, l]) =>
+    `<button data-act="tab" data-val="${id}" ${state.tab === id ? 'aria-current="page"' : ""}>${ICONS[id]}<span>${l}</span></button>`).join("");
+  renderSheet();
+}
+
+// ───────── 동작 ─────────
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-act]");
+  if (!t) return;
+  const act = t.dataset.act, v = t.dataset.val, tk = key(TODAY);
+  if (act === "sheet-close-back" && ev.target !== t) return;
+  switch (act) {
+    case "tab":
+      state.tab = v; state.confirmReset = false; state.note = false;
+      try { history.replaceState(null, "", "#" + v); } catch (e) {}
+      window.scrollTo(0, 0); break;
+    case "score": {
+      const ch = Object.assign({}, state.checks[tk]);
+      ch.score = ch.score === Number(v) ? undefined : Number(v);
+      state.checks[tk] = ch; break;
+    }
+    case "check": {
+      const ch = Object.assign({}, state.checks[tk]);
+      ch[t.dataset.field] = ch[t.dataset.field] === v ? undefined : v;
+      state.checks[tk] = ch; break;
+    }
+    case "ritual": {
+      const d = new Set(state.done[tk] || []); const id = t.dataset.id;
+      d.has(id) ? d.delete(id) : d.add(id); state.done[tk] = [...d]; break;
+    }
+    case "cycle-only": state.cycleOnly = !state.cycleOnly; break;
+    case "note-open": state.note = true; state.noteCopied = false; window.scrollTo(0, 0); break;
+    case "note-close": state.note = false; break;
+    case "note-share": {
+      const text = noteText();
+      if (navigator.share) { navigator.share({ title: "결 진료 노트", text }).catch(() => {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => { state.noteCopied = true; render(); }).catch(() => {}); }
+      return;
+    }
+    case "acts-toggle": state.actsOpen = !state.actsOpen; break;
+    case "custom-add": {
+      const el = document.getElementById("custom-act"), n = (el ? el.value : "").trim().replace(/\n/g, " ").slice(0, CUSTOM_LEN);
+      if (n && !customActs().includes(n) && !ACTIVITIES.some(a => a.label === n) && customActs().length < CUSTOM_MAX) state.customActs = customActs().concat(n);
+      state.actsOpen = true; break;
+    }
+    case "custom-remove": state.customActs = customActs().filter(x => x !== v); state.actsOpen = true; break;
+    case "select": state.select = v; break;
+    case "sensitive": state.sensitiveSkin = !state.sensitiveSkin; break;
+    case "activity": {
+      const s = new Set(state.acts); s.has(v) ? s.delete(v) : s.add(v);
+      state.acts = ACTIVITIES.map(a => a.id).filter(id => s.has(id)); break;
+    }
+    case "period-today":
+      state.undoLast = state.profile.last; state.profile = Object.assign({}, state.profile, { last: tk }); break;
+    case "undo-period":
+      state.profile = Object.assign({}, state.profile, { last: state.undoLast }); state.undoLast = null; break;
+    case "setup": openSheet(); return;
+    case "sheet-close": case "sheet-close-back": draft = null; renderSheet(); return;
+    case "step": {
+      const f = t.dataset.field, lim = f === "cycle" ? [21, 60] : [2, 8];
+      draft[f] = Math.min(lim[1], Math.max(lim[0], draft[f] + Number(t.dataset.d))); renderSheet(); return;
+    }
+    case "draft-activity": {
+      const s = new Set(draft.acts); s.has(v) ? s.delete(v) : s.add(v);
+      draft.acts = ACTIVITIES.map(a => a.id).filter(id => s.has(id)); renderSheet(); return;
+    }
+    case "draft-plan": draft.plan = v; renderSheet(); return;
+    case "draft-bc": draft.bc = v; renderSheet(); return;
+    case "draft-dx": draft.dx = v; renderSheet(); return;
+    case "draft-irregular": draft.irregular = !draft.irregular; renderSheet(); return;
+    case "sheet-save":
+      state.plan = draft.plan;
+      state.bc = draft.bc;
+      state.dx = draft.dx;
+      state.irregular = draft.irregular;
+      state.profile = { last: draft.last, cycle: draft.cycle, period: draft.period };
+      state.acts = draft.acts; state.undoLast = null; draft = null; break;
+    case "reset": state.confirmReset = true; break;
+    case "reset-cancel": state.confirmReset = false; break;
+    case "reset-do":
+      state = { profile: null, acts: [], cycleOnly: false, checks: {}, done: {}, tab: "today", select: "products", rhythmView: "phase", plan: "unspecified", bc: "unspecified", dx: "unspecified" };
+      break;
+  }
+  save(); render();
+});
+
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "last-date" && draft) {
+    const val = ev.target.value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(val) && parseKey(val) <= TODAY) draft.last = val;
+    renderSheet();
+  }
+});
+document.addEventListener("input", (ev) => { if (ev.target.id === "doctor-memo") { state.memo = ev.target.value; save(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.id === "custom-act") { ev.preventDefault(); document.querySelector('[data-act="custom-add"]').click(); return; } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && draft) { draft = null; renderSheet(); } });
+
+const hash = (location.hash || "").slice(1);
+if (VIEWS[hash]) state.tab = hash;
+render();
+})();
+</script>
+
+</body>
+</html>
